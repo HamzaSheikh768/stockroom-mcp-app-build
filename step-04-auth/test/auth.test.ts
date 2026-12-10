@@ -15,6 +15,12 @@ type RpcResult = {
 
 const fixtures: Fixture[] = [];
 
+function getWorker() {
+  const worker = exports.default;
+  if (!worker) throw new Error("The test Worker default export is unavailable.");
+  return worker;
+}
+
 beforeAll(async () => {
   await env.AUTH_DB.exec(authMigration);
 });
@@ -34,7 +40,7 @@ afterEach(async () => {
 async function callWorker(path: string, authorization?: string) {
   const headers = new Headers({ Accept: "application/json" });
   if (authorization) headers.set("Authorization", authorization);
-  return exports.default.fetch(new Request(`https://learn-mcp-step-04.example${path}`, { headers }));
+  return getWorker().fetch(new Request(`https://learn-mcp-step-04.example${path}`, { headers }));
 }
 
 async function createFixture(roles: Array<"member" | "admin"> = ["member"]): Promise<Fixture> {
@@ -106,7 +112,7 @@ async function callMcp(token: string, method: string, params: Record<string, unk
       },
     }),
   });
-  return exports.default.fetch(request);
+  return getWorker().fetch(request);
 }
 
 async function callTool(token: string, name: string, arguments_: Record<string, unknown>) {
@@ -128,7 +134,7 @@ it("returns OAuth protected-resource discovery for the MCP endpoint", async () =
 });
 
 it("challenges an unauthenticated MCP request with discovery information", async () => {
-  const response = await exports.default.fetch(new Request("https://learn-mcp-step-04.example/mcp", {
+  const response = await getWorker().fetch(new Request("https://learn-mcp-step-04.example/mcp", {
     method: "POST",
     headers: {
       Origin: "https://claude.ai",
@@ -144,7 +150,7 @@ it("challenges an unauthenticated MCP request with discovery information", async
 });
 
 it("allows CORS preflight only for the supported browser clients", async () => {
-  const allowed = await exports.default.fetch(new Request("https://learn-mcp-step-04.example/mcp", {
+  const allowed = await getWorker().fetch(new Request("https://learn-mcp-step-04.example/mcp", {
     method: "OPTIONS",
     headers: {
       Origin: "https://chatgpt.com",
@@ -157,7 +163,7 @@ it("allows CORS preflight only for the supported browser clients", async () => {
   expect(allowed.headers.get("Access-Control-Allow-Methods")).toBe("POST, OPTIONS");
   expect(allowed.headers.get("Vary")).toContain("Origin");
 
-  const denied = await exports.default.fetch(new Request("https://learn-mcp-step-04.example/mcp", {
+  const denied = await getWorker().fetch(new Request("https://learn-mcp-step-04.example/mcp", {
     method: "OPTIONS",
     headers: {
       Origin: "https://attacker.example",

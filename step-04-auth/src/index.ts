@@ -4,6 +4,11 @@ import type { JWTPayload } from "jose";
 import { McpServer, ResourceNotFoundError, ResourceTemplate } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { auth } from "./auth";
+import { consentPage } from "./pages/consent";
+import { homePage } from "./pages/home";
+import { notFoundPage } from "./pages/not-found";
+import { selectCompanyPage } from "./pages/select-company";
+import { signInPage } from "./pages/sign-in";
 import { z } from "zod";
 
 export type RequestPrincipal = {
@@ -45,17 +50,11 @@ const companyMembersOutput = z.object({
     role: z.enum(["member", "admin"]),
   })),
 });
+const companyContextOutput = z.object({
+  companyName: z.string(),
+  role: z.enum(["member", "admin"]),
+});
 const noteUriPrefix = "note://";
-
-function htmlEscape(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character] ?? character);
-}
 
 function allowedMcpOrigin(request: Request): string | null {
   const origin = request.headers.get("Origin");
@@ -81,39 +80,6 @@ function withMcpCors(response: Response, request: Request): Response {
     statusText: response.statusText,
     headers,
   });
-}
-
-async function selectCompany(request: Request): Promise<Response> {
-  if (request.method === "GET") {
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session) return new Response("Sign in before choosing a company.", { status: 401 });
-
-    const organizations = await env.AUTH_DB.prepare(
-      "SELECT organization.id, organization.name FROM organization JOIN member ON member.organizationId = organization.id WHERE member.userId = ?1 ORDER BY organization.createdAt ASC",
-    ).bind(session.user.id).all<{ id: string; name: string }>();
-    if (organizations.results.length === 0) {
-      return new Response("No company membership is available for this account.", { status: 403 });
-    }
-
-    const oauthQuery = new URL(request.url).search.slice(1);
-    const options = organizations.results.map((organization) =>
-      `<option value="${htmlEscape(organization.id)}">${htmlEscape(organization.name)}</option>`,
-    ).join("");
-    const body = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Choose a Stockroom company</title><main><h1>Choose a company</h1><p>This MCP connection will access notes for the company you select.</p><form id="company-form"><input id="oauth-query" type="hidden" value="${htmlEscape(oauthQuery)}"><label for="organizationId">Company</label><select id="organizationId" name="organizationId" required>${options}</select><button type="submit">Continue</button><p id="status" role="status"></p></form></main><script>document.getElementById('company-form').addEventListener('submit', async (event) => { event.preventDefault(); const status = document.getElementById('status'); const organizationId = document.getElementById('organizationId').value; const selected = await fetch('/api/auth/organization/set-active', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ organizationId }) }); if (!selected.ok) { status.textContent = 'Could not select that company. Refresh and try again.'; return; } const continued = await fetch('/api/auth/oauth2/continue', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postLogin: true, oauth_query: document.getElementById('oauth-query').value }) }); const result = await continued.json(); if (!continued.ok || !result.url) { status.textContent = 'Authorization could not continue. Refresh and try again.'; return; } window.location.assign(result.url); });</script></html>`;
-    return new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
-  }
-  return new Response("Method not allowed.", { status: 405, headers: { Allow: "GET" } });
-}
-
-function oauthPage(request: Request, page: "sign-in" | "consent"): Response {
-  const oauthQuery = htmlEscape(new URL(request.url).search.slice(1));
-  if (page === "sign-in") {
-    const body = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Sign in to Stockroom</title><main><h1>Connect to Stockroom</h1><form id="auth-form"><input id="oauth-query" type="hidden" value="${oauthQuery}"><label>Email <input name="email" type="email" autocomplete="email" required></label><label>Password <input name="password" type="password" autocomplete="current-password" minlength="8" required></label><label id="name-label" hidden>Name <input name="name" autocomplete="name"></label><button id="submit" type="submit">Sign in</button><button id="toggle" type="button">Create an account</button><p id="status" role="status"></p></form></main><script>let creating = false; const form = document.getElementById('auth-form'); const toggle = document.getElementById('toggle'); const submit = document.getElementById('submit'); const nameLabel = document.getElementById('name-label'); const status = document.getElementById('status'); toggle.addEventListener('click', () => { creating = !creating; nameLabel.hidden = !creating; submit.textContent = creating ? 'Create account' : 'Sign in'; toggle.textContent = creating ? 'Use an existing account' : 'Create an account'; }); form.addEventListener('submit', async (event) => { event.preventDefault(); status.textContent = ''; const values = new FormData(form); const query = document.getElementById('oauth-query').value; const endpoint = creating ? '/api/auth/sign-up/email' : '/api/auth/sign-in/email'; const body = { email: values.get('email'), password: values.get('password'), callbackURL: location.origin + '/sign-in' + location.search }; if (creating) body.name = values.get('name'); const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!response.ok) { status.textContent = 'Sign in failed. Check your details and try again.'; return; } if (creating) { const continued = await fetch('/api/auth/oauth2/continue', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ created: true, oauth_query: query }) }); const result = await continued.json(); if (!continued.ok || !result.url) { status.textContent = 'Account created, but authorization could not continue. Start connecting again.'; return; } location.assign(result.url); return; } location.assign('/api/auth/oauth2/authorize?' + query); });</script></html>`;
-    return new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
-  }
-
-  const body = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Authorize Stockroom</title><main><h1>Authorize Stockroom</h1><p>Allow this MCP client to access your selected company's Stockroom notes?</p><input id="oauth-query" type="hidden" value="${oauthQuery}"><button id="allow" type="button">Allow</button><button id="deny" type="button">Deny</button><p id="status" role="status"></p></main><script>async function decide(accept) { const status = document.getElementById('status'); const response = await fetch('/api/auth/oauth2/consent', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accept, oauth_query: document.getElementById('oauth-query').value }) }); const result = await response.json(); if (!response.ok || !result.url) { status.textContent = 'Could not continue authorization. Start connecting again.'; return; } location.assign(result.url); } document.getElementById('allow').addEventListener('click', () => decide(true)); document.getElementById('deny').addEventListener('click', () => decide(false));</script></html>`;
-  return new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 function notFound(id: string) {
@@ -237,8 +203,13 @@ export function createServer(principal: RequestPrincipal): McpServer {
       for (const item of stored) {
         if (item && (!category || item.category === category)) notes.push(item);
       }
-      listComplete = page.list_complete;
-      nextCursor = listComplete ? undefined : page.cursor;
+      if (page.list_complete) {
+        listComplete = true;
+        nextCursor = undefined;
+      } else {
+        listComplete = false;
+        nextCursor = page.cursor;
+      }
     }
 
     const result = listOutput.parse({ notes, nextCursor: listComplete ? null : nextCursor ?? null });
@@ -258,7 +229,13 @@ export function createServer(principal: RequestPrincipal): McpServer {
     const value = await env.NOTES.get(keyForPrincipal(id), "json");
     if (!value) return notFound(id);
     const result = note.parse(value);
-    return { content: [{ type: "text", text: `Retrieved note \"${result.title}\" (${result.category}).` }], structuredContent: result };
+    return {
+      content: [{
+        type: "text",
+        text: `Title: ${result.title}\nCategory: ${result.category}\nCreated: ${result.createdAt}\nContent:\n${result.content}`,
+      }],
+      structuredContent: result,
+    };
   });
 
   server.registerTool("create_note", {
@@ -318,21 +295,46 @@ export function createServer(principal: RequestPrincipal): McpServer {
     };
   });
 
+  server.registerTool("get_my_company", {
+    title: "Get my selected company",
+    description: "Show the company selected for this connection and your current role in it.",
+    inputSchema: z.object({}),
+    outputSchema: companyContextOutput,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }, async () => {
+    const company = await env.AUTH_DB.prepare(
+      "SELECT name FROM organization WHERE id = ?1 LIMIT 1",
+    ).bind(principal.orgId).first<{ name: string }>();
+    if (!company) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: "The selected company could not be found." }],
+      };
+    }
+
+    const output = companyContextOutput.parse({ companyName: company.name, role: principal.role });
+    return {
+      content: [{ type: "text", text: `Selected company: ${output.companyName}\nYour role: ${output.role}` }],
+      structuredContent: output,
+    };
+  });
+
   return server;
 }
 
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === "/") return homePage(request);
     if (url.pathname === "/sign-in" || url.pathname === "/consent") {
       if (request.method !== "GET") return new Response("Method not allowed.", { status: 405, headers: { Allow: "GET" } });
-      return oauthPage(request, url.pathname === "/sign-in" ? "sign-in" : "consent");
+      return url.pathname === "/sign-in" ? signInPage(request) : consentPage(request);
     }
-    if (url.pathname === "/select-company") return selectCompany(request);
+    if (url.pathname === "/select-company") return selectCompanyPage(request);
     if (url.pathname === "/api/auth" || url.pathname.startsWith("/api/auth/") || url.pathname.startsWith("/.well-known/")) {
       return auth.handler(request);
     }
-    if (url.pathname !== "/mcp") return new Response("Not found", { status: 404 });
+    if (url.pathname !== "/mcp") return notFoundPage();
 
     if (request.method === "OPTIONS") {
       const origin = allowedMcpOrigin(request);

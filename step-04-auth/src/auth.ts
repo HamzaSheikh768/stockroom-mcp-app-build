@@ -1,10 +1,7 @@
 import { env } from "cloudflare:workers";
-import { cimd } from "@better-auth/cimd";
-import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
 import { betterAuth } from "better-auth";
 import { jwt, organization } from "better-auth/plugins";
-import { createCimdFetcher } from "./cimd-fetch";
 
 const authUrl = env.BETTER_AUTH_URL;
 const mcpResource = new URL("/mcp", authUrl).href;
@@ -50,7 +47,7 @@ export const auth = betterAuth({
       allowDynamicClientRegistration: true,
       allowUnauthenticatedClientRegistration: true,
       clientRegistrationDefaultApplicationType: "infer",
-      clientRegistrationDefaultScopes: ["openid", "profile", "offline_access"],
+      clientRegistrationDefaultScopes: ["openid", "profile", "email", "offline_access"],
       refreshTokenReuseInterval: 0,
       postLogin: {
         page: "/select-company",
@@ -78,10 +75,6 @@ export const auth = betterAuth({
         if (!membership) throw new Error("You are no longer a member of the selected company.");
         return { orgId };
       },
-    }),
-    cimd({
-      fetchClientMetadataResource: createCimdFetcher(fetchClientMetadataResource),
-      metadataProfile: "mcp-2026-07-28",
     }),
   ],
 });
