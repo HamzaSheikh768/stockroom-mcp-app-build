@@ -1,0 +1,30 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-04",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-09",
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	"secrets": {
+		"required": ["BETTER_AUTH_SECRET"]
+	},
+	"observability": {
+		"enabled": true
+	},
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-04.learn-mcp-step-01sheikhhamzaworkersdev.workers.dev/"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "51930d8ce9e4460e972e13014df27e46"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "stockroom-mcp",
+			"database_id": "33fe3657-b518-44c6-bcf1-a07cecc8dc01",
+			"migrations_dir": "migrations"
+		}
+	]
+}
