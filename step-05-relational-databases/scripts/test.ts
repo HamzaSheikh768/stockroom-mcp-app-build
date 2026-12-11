@@ -1,0 +1,35 @@
+import { spawnSync } from "node:child_process";
+import { testConnections } from "./test-env.ts";
+import { withPostgres } from "../src/postgres.ts";
+
+function run(config: string, only?: string) {
+  const args = ["./node_modules/vitest/vitest.mjs", "run", "--config", config];
+  if (only) args.push(only);
+  const result = spawnSync(process.execPath, args, { stdio: "inherit" });
+  return result.status ?? 1;
+}
+
+async function main() {
+  const { readerUrl } = testConnections();
+  if (run("vitest.config.ts")) return 1;
+  if (run("vitest.database.config.ts", "database.integration.ts")) return 1;
+
+  if (run("vitest.sales-worker.config.ts", "sales-tcp.probe.ts") === 0) {
+    return run("vitest.sales-worker.config.ts", "sales.integration.ts");
+  }
+  try {
+    await withPostgres(readerUrl, () => {}, (client) => client.query("SELECT 1"));
+  } catch {
+    console.error("Neither the Workers test pool nor Node could reach the test database. Check TEST_DATABASE_URL.");
+    return 1;
+  }
+  console.info("The Workers pool could not complete the TCP probe. Running the sales suite against real Postgres in Node.");
+  return run("vitest.database.config.ts", "sales.integration.ts");
+}
+
+try {
+  process.exitCode = await main();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : "Test setup failed.");
+  process.exitCode = 1;
+}
