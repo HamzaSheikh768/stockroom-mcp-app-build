@@ -1,0 +1,5 @@
+BETTER_AUTH_SECRET=replace-with-a-fresh-random-secret-at-least-32-characters-long
+BETTER_AUTH_URL=
+
+DATABASE_URL=postgresql://stockroom_connector:password@step-06-dev-endpoint.neon.tech/neondb?sslmode=verify-full
+DATABASE_OWNER_URL=

@@ -1,0 +1,314 @@
+import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
+import { expect, it } from "vitest";
+import { demoAnomalies, ensureDevTarget, migrate, seed } from "../scripts/database";
+import { testConnections } from "../scripts/test-env";
+import { withPostgres } from "../src/postgres";
+import { registerSalesTools } from "../src/sales";
+
+const { ownerUrl, connectorUrl } = testConnections();
+const onError = () => {};
+const migrationFiles = [
+  "001_flat_sales.sql",
+  "002_first_normal_form.sql",
+  "003_second_normal_form.sql",
+  "004_third_normal_form.sql",
+  "005_reader_grants.sql",
+  "006_tenant_rls_and_connector.sql",
+  "007_rls_privilege_hardening.sql",
+];
+
+async function companyAInsertOfCompanyBOrderIsBlocked() {
+  return withPostgres(connectorUrl, onError, async (connector) => {
+    await connector.query("BEGIN");
+    try {
+      await connector.query("SELECT set_config('app.tenant_id',$1,true)", ["test-company-a"]);
+      await connector.query(`INSERT INTO sales.orders (org_id,order_id,customer_id,sold_at)
+        VALUES ('test-company-b','planted-with-check-order','tenant-b-only-customer','2026-01-01T00:00Z')`);
+      await connector.query("ROLLBACK");
+      return false;
+    } catch (error) {
+      await connector.query("ROLLBACK").catch(() => undefined);
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "42501") return true;
+      throw error;
+    }
+  });
+}
+
+async function assertRlsDataMatrixBlocksCrossTenantInsert() {
+  if (!await companyAInsertOfCompanyBOrderIsBlocked()) {
+    throw new Error("RLS data matrix caught a cross-company order insert.");
+  }
+}
+
+it("migrates a fresh test database, verifies privileges, and prepares two tenant fixtures", async () => {
+  await withPostgres(ownerUrl, onError, async (owner) => {
+    const existing = await owner.query("SELECT 1 FROM pg_namespace WHERE nspname IN ('sales', 'staging', 'step05_migrations')");
+    const initialized = (existing.rowCount ?? 0) > 0;
+    let migration007Pending = false;
+    if (initialized) {
+      const ledger = await owner.query("SELECT to_regclass('step05_migrations.applied') AS table_name");
+      if (!ledger.rows[0]?.table_name) {
+        throw new Error("The initialized test database has no migration ledger; it was left unchanged.");
+      }
+      const prior = await owner.query("SELECT filename FROM step05_migrations.applied ORDER BY filename");
+      const priorFiles = prior.rows.map(({ filename }) => filename as string);
+      const previousMigrations = migrationFiles.slice(0, -1);
+      if (!previousMigrations.every((filename) => priorFiles.includes(filename))
+          || priorFiles.some((filename) => !migrationFiles.includes(filename))) {
+        throw new Error("The initialized test database has an unexpected migration ledger; it was left unchanged.");
+      }
+      migration007Pending = !priorFiles.includes("007_rls_privilege_hardening.sql");
+    }
+    const applied = await migrate(owner);
+    expect(applied).toEqual(initialized
+      ? migration007Pending ? ["007_rls_privilege_hardening.sql"] : []
+      : migrationFiles);
+    expect(await migrate(owner)).toEqual([]);
+    const recorded = await owner.query("SELECT filename FROM step05_migrations.applied ORDER BY filename");
+    expect(recorded.rows.map(({ filename }) => filename)).toEqual(migrationFiles);
+
+    const directory = await mkdtemp(join(tmpdir(), "stockroom-migrations-"));
+    try {
+      await cp(fileURLToPath(new URL("../db/migrations/", import.meta.url).href), directory, { recursive: true });
+      await writeFile(join(directory, "008_failure_probe.sql"), "CREATE TABLE sales.failure_probe (id int); SELECT 1/0;");
+      await expect(migrate(owner, directory)).rejects.toThrow(/008_failure_probe/);
+      expect((await owner.query("SELECT to_regclass('sales.failure_probe') AS probe")).rows[0]?.probe).toBeNull();
+      expect((await owner.query("SELECT count(*)::int AS count FROM step05_migrations.applied")).rows[0]?.count).toBe(7);
+    } finally {
+      await rm(directory, { recursive: true });
+    }
+
+    if (!initialized) {
+      const written = await seed(owner, "test-company-a");
+      expect(written["sales.orders"]).toBe(48);
+      expect(written["sales.order_items"]).toBe(60);
+      expect(Object.values(await seed(owner, "test-company-a")).every((count) => count === 0)).toBe(true);
+      await seed(owner, "test-company-b");
+      await owner.query("BEGIN");
+      await owner.query("SELECT set_config('app.tenant_id',$1,true)", ["test-company-b"]);
+      await owner.query("UPDATE sales.order_items SET unit_price = 1.00 WHERE org_id = 'test-company-b'");
+      await owner.query("DELETE FROM staging.flat_sales WHERE org_id = 'test-company-b' AND customer_city = 'Lahore'");
+      await owner.query("COMMIT");
+
+    // Owner-only fixture for proving that the connector cannot borrow another company's IDs.
+      await owner.query("BEGIN");
+      await owner.query("SELECT set_config('app.tenant_id',$1,true)", ["test-company-b"]);
+      await owner.query(`INSERT INTO sales.customers (org_id, customer_id, name, email, city)
+      VALUES ('test-company-b', 'tenant-b-only-customer', 'Tenant B Fixture', 'tenant-b-only@example.test', 'Fixture City');
+      INSERT INTO sales.categories (org_id, category_id, name)
+      VALUES ('test-company-b', 'tenant-b-only-category', 'Tenant B Fixture');
+      INSERT INTO sales.products (org_id, product_id, category_id, name, catalog_price)
+      VALUES ('test-company-b', 'tenant-b-only-product', 'tenant-b-only-category', 'Tenant B Product', 7.77);
+      INSERT INTO sales.orders (org_id, order_id, customer_id, sold_at)
+      VALUES ('test-company-b', 'tenant-b-only-order', 'tenant-b-only-customer', '2026-01-15T00:00:00Z');
+      INSERT INTO sales.order_items (org_id, source_row_id, item_no, order_id, product_id, quantity, unit_price)
+      VALUES ('test-company-b', 'tenant-b-only-line', 1, 'tenant-b-only-order', 'tenant-b-only-product', 1, 7.77);
+      INSERT INTO staging.flat_sales (org_id, source_row_id, order_id, sold_at, customer_id, customer_name,
+        customer_email, customer_city, product_ids, product_names, category_names, quantities, unit_prices)
+      VALUES ('test-company-b', 'tenant-b-only-row', 'tenant-b-only-order', '2026-01-15T00:00:00Z',
+        'tenant-b-only-customer', 'Tenant B Fixture', 'tenant-b-only@example.test', 'Fixture City',
+        'tenant-b-only-product', 'Tenant B Product', 'Tenant B Fixture', '1', '7.77')`);
+    await owner.query(`CREATE VIEW sales.unsafe_probe_view AS SELECT org_id, order_id FROM sales.orders;
+      CREATE MATERIALIZED VIEW sales.probe_materialized AS SELECT org_id, order_id FROM sales.orders;
+      CREATE FUNCTION sales.security_definer_probe() RETURNS integer LANGUAGE sql SECURITY DEFINER AS 'SELECT 1'`);
+      await owner.query("COMMIT");
+
+      await owner.query("BEGIN");
+      await owner.query("SELECT set_config('app.tenant_id',$1,true)", ["test-company-c"]);
+      await owner.query(`INSERT INTO sales.customers VALUES ('test-company-c', 'c1', 'Fixture', 'test@example.test', 'Fixture City');
+      INSERT INTO sales.orders
+      SELECT 'test-company-c', lpad(n::text, 3, '0'), 'c1', '2026-02-01T00:00:00Z'
+      FROM generate_series(1, 55) n;
+      INSERT INTO sales.orders VALUES ('test-company-c', 'boundary', 'c1', '2026-01-31T23:59:59Z');
+      INSERT INTO sales.categories VALUES ('test-company-c', 'category', 'Category');
+      INSERT INTO sales.products VALUES
+        ('test-company-c', 'p1', 'category', 'Product 1', 2.00),
+        ('test-company-c', 'p2', 'category', 'Product 2', 2.00);
+      INSERT INTO sales.order_items VALUES
+        ('test-company-c', 'a', 1, 'boundary', 'p1', 1, 2.00),
+        ('test-company-c', 'b', 1, '055', 'p2', 1, 2.00);
+      CREATE TABLE sales.future_grant_probe (id int);
+      CREATE TABLE staging.future_grant_probe (id int)`);
+      await owner.query("COMMIT");
+    } else {
+      const objects = await owner.query(`SELECT
+        to_regclass('sales.customers') IS NOT NULL AS customers,
+        to_regclass('sales.categories') IS NOT NULL AS categories,
+        to_regclass('sales.products') IS NOT NULL AS products,
+        to_regclass('sales.orders') IS NOT NULL AS orders,
+        to_regclass('sales.order_items') IS NOT NULL AS order_items,
+        to_regclass('staging.flat_sales') IS NOT NULL AS flat_sales,
+        to_regclass('sales.unsafe_probe_view') IS NOT NULL AS probe_view,
+        to_regclass('sales.probe_materialized') IS NOT NULL AS probe_materialized,
+        to_regprocedure('sales.security_definer_probe()') IS NOT NULL AS probe_function,
+        to_regclass('sales.future_grant_probe') IS NOT NULL AS future_sales_table,
+        to_regclass('staging.future_grant_probe') IS NOT NULL AS future_staging_table`);
+      expect(Object.values(objects.rows[0] ?? {}).every(Boolean)).toBe(true);
+      await owner.query("BEGIN");
+      await owner.query("SELECT set_config('app.tenant_id',$1,true)", ["test-company-b"]);
+      const fixtures = await owner.query(`SELECT
+        (SELECT count(*)::int FROM sales.customers WHERE org_id=$1 AND customer_id=$2) AS customer,
+        (SELECT count(*)::int FROM sales.categories WHERE org_id=$1 AND category_id=$3) AS category,
+        (SELECT count(*)::int FROM sales.products WHERE org_id=$1 AND product_id=$4) AS product,
+        (SELECT count(*)::int FROM sales.orders WHERE org_id=$1 AND order_id=$5) AS order_row,
+        (SELECT count(*)::int FROM sales.order_items WHERE org_id=$1 AND source_row_id=$6) AS order_item,
+        (SELECT count(*)::int FROM staging.flat_sales WHERE org_id=$1 AND source_row_id=$7) AS staging_row`,
+      ["test-company-b", "tenant-b-only-customer", "tenant-b-only-category", "tenant-b-only-product",
+        "tenant-b-only-order", "tenant-b-only-line", "tenant-b-only-row"]);
+      await owner.query("COMMIT");
+      expect(fixtures.rows[0]).toEqual({ customer: 1, category: 1, product: 1, order_row: 1, order_item: 1, staging_row: 1 });
+    }
+
+    expect(() => ensureDevTarget(ownerUrl, "postgresql://example.test/wrong", false)).toThrow(/--allow-non-dev/);
+    expect(() => ensureDevTarget(ownerUrl, undefined, true)).not.toThrow();
+    await owner.query("BEGIN");
+    await owner.query("SELECT set_config('app.tenant_id',$1,true)", ["stockroom-demo"]);
+    const before = await owner.query("SELECT * FROM staging.flat_sales WHERE org_id = 'stockroom-demo' ORDER BY source_row_id");
+    await owner.query("COMMIT");
+    expect(await demoAnomalies(owner)).toMatchObject({
+      update: { citiesForOneCustomer: ["Karachi", "Lahore", "New City"] },
+      insert: { standaloneProductRejected: true },
+      delete: { salesDeleted: 12, customerRowsRemaining: "0" },
+    });
+    await owner.query("BEGIN");
+    await owner.query("SELECT set_config('app.tenant_id',$1,true)", ["stockroom-demo"]);
+    const after = await owner.query("SELECT * FROM staging.flat_sales WHERE org_id = 'stockroom-demo' ORDER BY source_row_id");
+    await owner.query("COMMIT");
+    expect(after.rows).toEqual(before.rows);
+  });
+
+  await withPostgres(connectorUrl, onError, async (connector) => {
+    const role = await connector.query(`SELECT current_user AS login_role,
+      login.rolsuper AS login_super, login.rolbypassrls AS login_bypass,
+      connector.rolsuper AS connector_super, connector.rolbypassrls AS connector_bypass,
+      current_setting('default_transaction_read_only') AS readonly,
+      pg_has_role('stockroom_reader','stockroom_connector','member') AS reader_member
+      FROM pg_roles login CROSS JOIN pg_roles connector
+      WHERE login.rolname=current_user AND connector.rolname=current_user`);
+    expect(role.rows[0]).toMatchObject({ login_role: "stockroom_connector", login_super: false, login_bypass: false, connector_super: false, connector_bypass: false, readonly: "off", reader_member: true });
+    const policies = await connector.query(`SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity,
+        p.polroles::text AS roles, pg_get_expr(p.polqual,p.polrelid) AS using_expression,
+        pg_get_expr(p.polwithcheck,p.polrelid) AS check_expression
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid=c.relnamespace
+      JOIN pg_policy p ON p.polrelid=c.oid
+      WHERE n.nspname IN ('sales','staging') AND c.relkind='r' AND EXISTS (
+        SELECT 1 FROM pg_attribute a WHERE a.attrelid=c.oid AND a.attname='org_id' AND NOT a.attisdropped
+      ) ORDER BY n.nspname,c.relname`);
+    expect(policies.rows).toHaveLength(6);
+    for (const policy of policies.rows) {
+      expect(policy.relrowsecurity).toBe(true);
+      expect(policy.relforcerowsecurity).toBe(true);
+      expect(policy.roles).toContain("0");
+      expect(policy.using_expression).toContain("app.tenant_id");
+      expect(policy.using_expression).toContain("org_id");
+      expect(policy.check_expression).toContain("app.tenant_id");
+      expect(policy.check_expression).toContain("org_id");
+      expect(policy.check_expression).not.toBeNull();
+    }
+    const protectedObjects = await connector.query(`SELECT
+        has_table_privilege('stockroom_connector','sales.unsafe_probe_view','SELECT') AS view_select,
+        has_table_privilege('stockroom_connector','sales.probe_materialized','SELECT') AS matview_select,
+        has_function_privilege('stockroom_connector','sales.security_definer_probe()','EXECUTE') AS definer_execute`);
+    expect(protectedObjects.rows[0]).toEqual({ view_select: false, matview_select: false, definer_execute: false });
+    await expect(connector.query("SELECT * FROM sales.unsafe_probe_view")).rejects.toMatchObject({ code: "42501" });
+    await expect(connector.query("SELECT * FROM sales.probe_materialized")).rejects.toMatchObject({ code: "42501" });
+    await expect(connector.query("SELECT sales.security_definer_probe()")).rejects.toMatchObject({ code: "42501" });
+    const truncation = await connector.query(`SELECT role_name, bool_or(has_table_privilege(role_name, table_oid, 'TRUNCATE')) AS can_truncate
+      FROM (SELECT roles.role_name, c.oid AS table_oid FROM unnest(ARRAY['stockroom_connector','stockroom_reader']) AS roles(role_name)
+        CROSS JOIN pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+        WHERE n.nspname IN ('sales','staging') AND c.relkind='r') privileges GROUP BY role_name ORDER BY role_name`);
+    expect(truncation.rows).toEqual([
+      { role_name: "stockroom_connector", can_truncate: false },
+      { role_name: "stockroom_reader", can_truncate: false },
+    ]);
+    await expect(assertRlsDataMatrixBlocksCrossTenantInsert()).resolves.toBeUndefined();
+    await withPostgres(ownerUrl, onError, (owner) => owner.query(
+      "ALTER POLICY tenant_isolation ON sales.orders WITH CHECK (true)",
+    ));
+    try {
+      await expect(assertRlsDataMatrixBlocksCrossTenantInsert()).rejects.toThrow(/data matrix caught/);
+    } finally {
+      await withPostgres(ownerUrl, onError, (owner) => owner.query(
+        "ALTER POLICY tenant_isolation ON sales.orders WITH CHECK (org_id = current_setting('app.tenant_id', true))",
+      ));
+    }
+    await expect(assertRlsDataMatrixBlocksCrossTenantInsert()).resolves.toBeUndefined();
+    await expect(connector.query("SELECT * FROM sales.future_grant_probe")).rejects.toMatchObject({ code: "42501" });
+    await expect(connector.query("SELECT * FROM staging.future_grant_probe")).rejects.toMatchObject({ code: "42501" });
+    await expect(connector.query("SELECT * FROM step05_migrations.applied")).rejects.toMatchObject({ code: "42501" });
+    await expect(connector.query("DELETE FROM sales.orders")).rejects.toMatchObject({ code: "42501" });
+    await connector.query("BEGIN");
+    await connector.query("SELECT set_config('app.tenant_id',$1,true)", ["test-company-a"]);
+    await expect(connector.query(`INSERT INTO sales.orders VALUES
+      ('test-company-a', 'cross-tenant-customer', 'tenant-b-only-customer', '2026-01-01T00:00Z')`)).rejects.toMatchObject({ code: "23503" });
+    await connector.query("ROLLBACK");
+    await connector.query("BEGIN");
+    await connector.query("SELECT set_config('app.tenant_id',$1,true)", ["test-company-a"]);
+    await expect(connector.query(`INSERT INTO sales.order_items (org_id,source_row_id,item_no,order_id,product_id,quantity,unit_price)
+      VALUES ('test-company-a','cross-tenant-product',1,'order-1-1','tenant-b-only-product',1,1.00)`)).rejects.toMatchObject({ code: "23503" });
+    await connector.query("ROLLBACK");
+    await connector.query("BEGIN");
+    await connector.query("SELECT set_config('app.tenant_id',$1,true)", ["test-company-a"]);
+    const ownRows = await connector.query("SELECT count(*)::int AS count FROM sales.orders");
+    expect(ownRows.rows[0]?.count).toBeGreaterThan(0);
+    await connector.query("COMMIT");
+    await expect(connector.query("SELECT count(*)::int AS count FROM sales.orders")).resolves.toMatchObject({ rows: [{ count: 0 }] });
+    await expect(connector.query(`INSERT INTO sales.orders (org_id,order_id,customer_id,sold_at)
+      VALUES ('test-company-a','missing-tenant-context','customer-1','2026-01-01T00:00Z')`)).rejects.toMatchObject({ code: "42501" });
+    const privilege = await connector.query(`SELECT has_schema_privilege(current_user,'sales','CREATE') AS schema_create,
+      has_table_privilege(current_user,'sales.orders','TRUNCATE') AS can_truncate,
+      has_table_privilege(current_user,'sales.orders','UPDATE') AS can_update,
+      has_table_privilege(current_user,'sales.orders','DELETE') AS can_delete,
+      has_table_privilege(current_user,'sales.orders','INSERT') AS can_insert`);
+    expect(privilege.rows[0]).toEqual({ schema_create:false, can_truncate:false, can_update:false, can_delete:false, can_insert:true });
+  });
+}, 60_000);
+
+it("returns a safe MCP timeout when Postgres cancels a blocked query", async () => {
+  const handler = createMcpHandler(() => {
+    const server = new McpServer({ name: "stockroom-integration-test", version: "1.0.0" });
+    registerSalesTools(server, "test-company-a", connectorUrl, "timeout-test");
+    return server;
+  });
+  const fetchReport = () => handler.fetch(new Request("https://example.test/mcp", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+      "MCP-Protocol-Version": "2026-07-28",
+      "Mcp-Method": "tools/call",
+      "Mcp-Name": "answer_business_question",
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0", id: 1, method: "tools/call",
+      params: {
+        name: "answer_business_question",
+        arguments: { question: "monthly_revenue", start: "2026-01-01", end: "2026-02-01" },
+        _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} },
+      },
+    }),
+  }));
+  await withPostgres(ownerUrl, onError, async (owner) => {
+    await owner.query("BEGIN");
+    try {
+      await owner.query("LOCK TABLE sales.orders IN ACCESS EXCLUSIVE MODE");
+      const response = await fetchReport();
+      expect(await response.json()).toMatchObject({
+        result: {
+          isError: true,
+          content: [{ type: "text", text: "The sales query timed out. Try a shorter date range or retry in a moment." }],
+        },
+      });
+    } finally {
+      await owner.query("ROLLBACK");
+    }
+    const recovered = await fetchReport();
+    const payload = await recovered.json() as { result?: { isError?: boolean } };
+    expect(payload.result?.isError).not.toBe(true);
+  });
+});

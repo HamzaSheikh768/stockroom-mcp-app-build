@@ -1,0 +1,86 @@
+import { Client, type QueryResult, type QueryResultRow } from "pg";
+
+const tenantStatementTimeout = "5000ms";
+
+export type TenantContext = {
+  connectionString: string;
+  orgId: string;
+  onError: (error: unknown) => void;
+  viaHyperdrive?: boolean;
+};
+
+export type TenantQueryValue = string | number | boolean | null | string[] | number[];
+
+export function postgresClient(connectionString: string, viaHyperdrive = false) {
+  const url = new URL(connectionString);
+  if (!["postgres:", "postgresql:"].includes(url.protocol)) throw new Error("Invalid database URL protocol.");
+  if (!viaHyperdrive && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
+    // Override URL parameters that pg would otherwise use instead of verified TLS.
+    for (const parameter of ["ssl", "sslrootcert", "sslcert", "sslkey", "sslmode", "uselibpqcompat"]) {
+      url.searchParams.delete(parameter);
+    }
+    url.searchParams.set("sslmode", "verify-full");
+  }
+  return new Client({ connectionString: viaHyperdrive ? connectionString : url.href, connectionTimeoutMillis: 10_000 });
+}
+
+export function databaseErrorCategory(error: unknown) {
+  if (typeof error !== "object" || error === null || !("code" in error)) return "unavailable";
+  if (error.code === "57014") return "timeout";
+  if (error.code === "28P01" || error.code === "28000") return "authentication";
+  return "unavailable";
+}
+
+export async function withPostgres<T>(
+  connectionString: string,
+  onError: (error: unknown) => void,
+  work: (client: Client) => Promise<T>,
+  viaHyperdrive = false,
+): Promise<T> {
+  const client = postgresClient(connectionString, viaHyperdrive);
+  client.on("error", onError);
+  try {
+    await client.connect();
+    return await work(client);
+  } finally {
+    await client.end().catch(onError);
+  }
+}
+
+export function hasTenantPredicate(sql: string) {
+  const normalized = sql.replace(/\s+/g, " ").trim();
+  const whereClause = normalized.match(/\bwhere\b([\s\S]*)/i)?.[1]
+    ?.split(/\b(?:group\s+by|order\s+by|having|limit|returning)\b/i)[0];
+  if (whereClause && /(?:\b\w+\.)?\borg_id\b\s*=\s*\$1\b/i.test(whereClause)) return true;
+  if (/^insert\s+into\s+sales\.customers\s*\(\s*org_id\b/i.test(normalized)) return true;
+  if (/^insert\s+into\s+sales\.orders\s*\(\s*org_id\b/i.test(normalized)) return true;
+  return /^insert\s+into\s+sales\.order_items\b[\s\S]*?select\s+\$1[\s\S]*?join\s+sales\.products\s+\w+\s+on\s+\w+\.org_id\s*=\s*\$1/i.test(normalized);
+}
+
+export async function tenantQuery<T extends QueryResultRow = QueryResultRow>(
+  ctx: TenantContext,
+  client: Client,
+  sql: string,
+  values: TenantQueryValue[],
+): Promise<QueryResult<T>> {
+  if (values[0] !== ctx.orgId || !hasTenantPredicate(sql)) {
+    throw new Error("Business SQL must bind the selected company and include an org_id predicate.");
+  }
+  return client.query<T>(sql, values);
+}
+
+export async function forTenant<T>(ctx: TenantContext, work: (client: Client) => Promise<T>): Promise<T> {
+  return withPostgres(ctx.connectionString, ctx.onError, async (client) => {
+    await client.query("BEGIN");
+    try {
+      await client.query("SELECT set_config('app.tenant_id', $1, true)", [ctx.orgId]);
+      await client.query("SELECT set_config('statement_timeout', $1, true)", [tenantStatementTimeout]);
+      const result = await work(client);
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK").catch(ctx.onError);
+      throw error;
+    }
+  }, ctx.viaHyperdrive);
+}
