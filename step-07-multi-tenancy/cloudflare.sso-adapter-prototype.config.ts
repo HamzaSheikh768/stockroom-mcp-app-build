@@ -1,0 +1,17 @@
+import { bindings, defineConfig } from "cf/config";
+
+export default defineConfig(() => ({
+  worker: {
+    name: "step-07-sso-adapter-prototype-test",
+    compatibilityDate: "2026-12-12",
+    entrypoint: "test/sso/mock-oidc.ts",
+    env: {
+      BETTER_AUTH_URL: bindings.text("http://localhost:8787"),
+      BETTER_AUTH_SECRET: bindings.secret(),
+      SSO_ENCRYPTION_KEY: bindings.secret(),
+      SSO_ENCRYPTION_KEYRING: bindings.secret(),
+      AUTH_DB: bindings.d1(),
+      SETTINGS_KV: bindings.kv(),
+    },
+  },
+}));
