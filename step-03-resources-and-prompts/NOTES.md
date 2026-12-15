@@ -1,6 +1,31 @@
 # Step 03 notes
 
-Live MCP URL: not deployed yet. Replace this line with the deployed `/mcp` URL after `npm run deploy`.
+Live MCP URL: https://learn-mcp-step-03.sheikhhamza.workers.dev/mcp
+
+## Done When
+
+- [x] The supplied Step 03 MCP endpoint responds at the live `/mcp` URL with HTTP 200.
+- [ ] Notes are exposed through the `note://{id}` resource template and `resources/list` and `resources/read`.
+- [ ] The `summarize_notes` prompt is available with its optional `tag` argument.
+- [ ] Resource-list change notifications and client testing are verified in Claude and ChatGPT.
+
+## IN MY WORDS
+
+- What I learned: I learned how MCP tools, resources and prompts serve different roles, and how notes can be exposed through stable `note://{id}` resource URIs.
+- What was hard and how I got past it: It was challenging to understand why prompts are user-selected while tools are model-selected and resources are host-selected. I compared their control flow and kept the same notes available through the appropriate primitive.
+- What I will learn next on my own: I will learn how MCP skills build on resources and how clients present resources and prompts differently during real Claude and ChatGPT testing.
+
+## Local setup
+
+Run the local server with `npm run dev`. The notification listener and note-creation commands are documented in the `Watching the resource-list notification` section below.
+
+## Progress
+
+- **2026-12-15:** Replaced the previous not-deployed placeholder with `https://learn-mcp-step-03.sheikhhamza.workers.dev/mcp`.
+- **2026-12-15:** Verified the live endpoint with a read-only `list_notes` request; it returned HTTP 200 and the `learn-mcp-step-03` server identity.
+- **2026-12-15:** Redeployed `learn-mcp-step-03`; Cloudflare returned version `df06a07d-54ff-47b3-8eb1-411289f78041`, and the live `list_notes` check returned HTTP 200.
+- **2026-12-15:** Local `npm test` ran 4 tests: 3 passed, while `creates, reads, lists and deletes a note in KV` timed out at the five-second test limit.
+- **2026-12-15:** Reran Vitest with `npx vitest run --testTimeout=15000`; all 4 tests passed.
 
 ## Why prompts are rarely used today
 
