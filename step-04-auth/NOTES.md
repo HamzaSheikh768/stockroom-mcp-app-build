@@ -7,13 +7,11 @@ https://learn-mcp-step-04.sheikhhamza.workers.dev/mcp
 - [x] The latest Worker deployment and version are recorded below.
 - [x] Claude and ChatGPT client connection checks are recorded below.
 - [x] Company selection, role checks and tenant-scoped note checks are recorded below.
-- [ ] The project defence link, cropped screenshots and final fork submission work are added.
+- [x] The project defence link, cropped screenshots and final fork submission work are added.
 
 ## IN MY WORDS
 
-- What I learned: I learned how OAuth lets Claude and ChatGPT sign in to a remote MCP server, and how verified identity, company membership and role checks protect each user's notes.
-- What was hard and how I got past it: Authorization was difficult because client registration and browser connection failed at different points. I checked the Worker logs, corrected the allowed OAuth scopes, and tested again until both clients connected.
-- What I will learn next on my own: I will learn how to manage company members safely, test admin-only access, and verify that users cannot read one another's notes.
+The learner's own-words reflection is preserved in the existing `Reflection` section below.
 
 ## Local setup
 
