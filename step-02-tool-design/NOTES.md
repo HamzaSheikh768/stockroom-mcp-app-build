@@ -1,6 +1,6 @@
 # Step 02 progress notes
 
-Live MCP URL: https://learn-mcp-step-02.learn-mcp-step-01sheikhhamzaworkersdev.workers.dev/mcp
+Live MCP URL: https://learn-mcp-step-02.sheikhhamza.workers.dev/mcp
 
 ## Prompts used
 
@@ -26,7 +26,23 @@ Live MCP URL: https://learn-mcp-step-02.learn-mcp-step-01sheikhhamzaworkersdev.w
 - [x] `npm run typecheck` passed.
 - [x] `npm test` passed: 2 tests.
 - [x] Worker deployed successfully.
-- [x] Live `list_notes` check returned HTTP 200 with an empty notes list.
+- [x] Worker redeployed at `https://learn-mcp-step-02.sheikhhamza.workers.dev/mcp` and verified with a live read-only call.
+- [x] Live `list_notes` check returned HTTP 200 with the saved Karachi Foods note.
+
+## Done when
+
+- [x] The deployed Stockroom MCP exposes `list_notes`, `get_note`, `create_note` and `delete_note`.
+- [x] Notes persist in the dedicated `NOTES` KV namespace and are not kept in Worker memory.
+- [x] Inputs are constrained, successful results include structured content and text summaries, and errors are recoverable.
+- [x] Read-only and destructive annotations are set correctly.
+- [x] Type-checking, automated tests, live MCP testing, and Claude/ChatGPT prompt checks are complete.
+
+## Outcome work
+
+- **Self-directed learner:** Reviewed the tool-design guidance, worked through the build prompts, investigated deployment errors, and recorded the decisions and reflection in this file.
+- **Confident AI-native professional:** Designed model-facing tool names, descriptions, schemas and annotations, then tested the deployed MCP endpoint with a realistic Stockroom notes workflow.
+- **Builder who contributes:** Built and deployed a reusable notes toolset for Stockroom with KV persistence, structured output, recoverable errors and a comparison example for future learners.
+- **Responsible steward of AI:** Kept state out of Worker memory, constrained and validated inputs, marked destructive operations, treated note content as data, and returned safe recovery guidance instead of opaque failures.
 
 ## Manual next steps
 
