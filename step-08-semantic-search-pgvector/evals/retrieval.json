@@ -1,0 +1,104 @@
+[
+  {
+    "id": "shared-fixed-3",
+    "company": "shared",
+    "query": "Can I offer a first-time buyer 15% off?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 3
+    }
+  },
+  {
+    "id": "shared-fixed-4",
+    "company": "shared",
+    "query": "Who clears a bigger discount before I quote it?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 4
+    }
+  },
+  {
+    "id": "shared-fixed-5",
+    "company": "shared",
+    "query": "Can I return an opened defective item?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 5
+    }
+  },
+  {
+    "id": "shared-fixed-7",
+    "company": "shared",
+    "query": "What is the deadline to return sealed goods?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 7
+    }
+  },
+  {
+    "id": "shared-fixed-8",
+    "company": "shared",
+    "query": "When is payment due for an approved credit account?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 8
+    }
+  },
+  {
+    "id": "shared-fixed-off-topic",
+    "company": "shared",
+    "query": "What is the capital of France?",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-fixed-3",
+    "company": "enterprise",
+    "query": "Can I offer a first-time buyer 15% off?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 3
+    }
+  },
+  {
+    "id": "enterprise-fixed-4",
+    "company": "enterprise",
+    "query": "Who signs off on larger discounts before quoting?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 4
+    }
+  },
+  {
+    "id": "enterprise-fixed-5",
+    "company": "enterprise",
+    "query": "Can I return an opened item damaged in transit?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 5
+    }
+  },
+  {
+    "id": "enterprise-fixed-7",
+    "company": "enterprise",
+    "query": "What window do I have to send back sealed goods?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 7
+    }
+  },
+  {
+    "id": "enterprise-fixed-8",
+    "company": "enterprise",
+    "query": "What payment terms are available on approved credit?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 8
+    }
+  },
+  {
+    "id": "enterprise-fixed-off-topic",
+    "company": "enterprise",
+    "query": "What is the capital of France?",
+    "expected": "abstain"
+  }
+]

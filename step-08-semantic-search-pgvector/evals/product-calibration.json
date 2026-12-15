@@ -1,0 +1,134 @@
+[
+  {
+    "id": "shared-product-0",
+    "company": "shared",
+    "query": "Something to close cardboard shipping boxes",
+    "expected": "P1"
+  },
+  {
+    "id": "shared-product-1",
+    "company": "shared",
+    "query": "Protective envelope for a small package",
+    "expected": "P2"
+  },
+  {
+    "id": "shared-product-2",
+    "company": "shared",
+    "query": "Retail markers for item prices",
+    "expected": "P3"
+  },
+  {
+    "id": "shared-product-3",
+    "company": "shared",
+    "query": "Tape that seals cartons",
+    "expected": "P1"
+  },
+  {
+    "id": "shared-product-4",
+    "company": "shared",
+    "query": "Lightweight mail envelope",
+    "expected": "P2"
+  },
+  {
+    "id": "shared-product-negative-0",
+    "company": "shared",
+    "query": "A refrigerated cabinet for frozen stock",
+    "expected": "abstain"
+  },
+  {
+    "id": "shared-product-negative-1",
+    "company": "shared",
+    "query": "Computer keyboards",
+    "expected": "abstain"
+  },
+  {
+    "id": "shared-product-negative-2",
+    "company": "shared",
+    "query": "Truck tyres",
+    "expected": "abstain"
+  },
+  {
+    "id": "shared-product-negative-3",
+    "company": "shared",
+    "query": "Forklift battery",
+    "expected": "abstain"
+  },
+  {
+    "id": "shared-product-negative-4",
+    "company": "shared",
+    "query": "Commercial espresso grinder",
+    "expected": "abstain"
+  },
+  {
+    "id": "shared-product-negative-5",
+    "company": "shared",
+    "query": "Waterproof work boots",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-product-0",
+    "company": "enterprise",
+    "query": "Something sticky to secure a parcel carton",
+    "expected": "P1"
+  },
+  {
+    "id": "enterprise-product-1",
+    "company": "enterprise",
+    "query": "A padded envelope for sending small goods",
+    "expected": "P2"
+  },
+  {
+    "id": "enterprise-product-2",
+    "company": "enterprise",
+    "query": "Show prices on shop shelves",
+    "expected": "P3"
+  },
+  {
+    "id": "enterprise-product-3",
+    "company": "enterprise",
+    "query": "Adhesive shipping tape",
+    "expected": "P1"
+  },
+  {
+    "id": "enterprise-product-4",
+    "company": "enterprise",
+    "query": "Cushioned parcel sleeve for mailing",
+    "expected": "P2"
+  },
+  {
+    "id": "enterprise-product-negative-0",
+    "company": "enterprise",
+    "query": "Office chairs",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-product-negative-1",
+    "company": "enterprise",
+    "query": "A cordless electric drill",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-product-negative-2",
+    "company": "enterprise",
+    "query": "Security camera for a loading dock",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-product-negative-3",
+    "company": "enterprise",
+    "query": "Cold storage refrigerator",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-product-negative-4",
+    "company": "enterprise",
+    "query": "A mobile phone charger",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-product-negative-5",
+    "company": "enterprise",
+    "query": "Medical gloves",
+    "expected": "abstain"
+  }
+]

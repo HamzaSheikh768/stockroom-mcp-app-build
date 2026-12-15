@@ -1,0 +1,9 @@
+[
+  {"id":"shared-coverage-foreign","company":"shared","query":"Can we extend approved credit to a customer invoiced in Canadian dollars?","expected":"abstain"},
+  {"id":"shared-coverage-refund","company":"shared","query":"Can I get a refund for an opened defective order?","expected":"abstain"},
+  {"id":"shared-coverage-partial","company":"shared","query":"How many days can I wait to return unopened goods, and does Stockroom pay the return shipping?","expected":"abstain"},
+  {"id":"shared-coverage-supported","company":"shared","query":"Can I return unopened stock 20 days after delivery?","expected":{"documentId":"sales-policy","line":7}},
+  {"id":"enterprise-coverage-fee","company":"enterprise","query":"What late fee applies to an approved Net 60 account after it misses its due date?","expected":"abstain"},
+  {"id":"enterprise-coverage-partial","company":"enterprise","query":"What number do I need for a return and which courier do I use?","expected":"abstain"},
+  {"id":"enterprise-coverage-supported","company":"enterprise","query":"Does my approved credit account need to pay within 30 days?","expected":{"documentId":"sales-policy","line":8}}
+]

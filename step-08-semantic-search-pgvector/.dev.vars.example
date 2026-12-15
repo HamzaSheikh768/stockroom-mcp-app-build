@@ -1,0 +1,4 @@
+BETTER_AUTH_SECRET=replace-with-a-fresh-random-secret-at-least-32-characters-long
+BETTER_AUTH_URL=
+# Replace with a locally generated JSON keyring. Keep prior key versions until all envelopes are rotated.
+SSO_ENCRYPTION_KEYRING={"activeKeyVersion":"k1","keys":{"k1":"replace-with-64-hex-characters"}}

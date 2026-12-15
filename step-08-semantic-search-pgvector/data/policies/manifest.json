@@ -1,0 +1,18 @@
+[
+  {
+    "company": "shared",
+    "documentId": "sales-policy",
+    "title": "Sales policies",
+    "file": "shared.txt",
+    "audience": "all_members",
+    "digest": "1a0b0ec1a3e9e61d2e91385b8d17c3cc46658bc8113ea3b4e14eb185afdb397c"
+  },
+  {
+    "company": "enterprise",
+    "documentId": "sales-policy",
+    "title": "Sales policies",
+    "file": "enterprise.txt",
+    "audience": "all_members",
+    "digest": "ab80f2249a6b395c0ddc9cebe1404f4d74ab70a48ee0c821ed37493df6809135"
+  }
+]

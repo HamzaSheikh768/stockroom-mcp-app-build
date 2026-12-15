@@ -1,0 +1,46 @@
+name: Step 08 retrieval
+
+on:
+  push:
+    paths:
+      - 'step-08-semantic-search-pgvector/**'
+      - '.github/workflows/step-08-retrieval.yml'
+  pull_request:
+    paths:
+      - 'step-08-semantic-search-pgvector/**'
+      - '.github/workflows/step-08-retrieval.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: stockroom_test_retrieval
+          POSTGRES_PASSWORD: local-test-owner
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d stockroom_test_retrieval"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL_DIRECT: postgres://postgres:local-test-owner@127.0.0.1:5432/stockroom_test_retrieval
+      TEST_DATABASE_URL: postgres://stockroom_connector:local-test-connector@127.0.0.1:5432/stockroom_test_retrieval
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:retrieval
+      - run: npm run eval:retrieval -- --ci
