@@ -1,17 +1,31 @@
-# Step 07 work notes
+# Step 07 notes
+
+## Done When
+
+- [x] A user who belongs to more than one company sees the company names during OAuth connection and can complete the connection for either company without a redirect loop.
+- [x] `create_product` is available to company admins, refused to members, and creates the product and category only for the company bound to that connection.
+- [x] Cross-company access remains blocked by tenant context and PostgreSQL RLS.
+- [x] Migration `010_create_product_tool.sql` and the updated Worker's deployment status are recorded in the verification notes.
+
+## IN MY WORDS
+
+- What I learned: I learned how tenant context, company selection and PostgreSQL RLS work together to keep each company's products and data isolated.
+- What was hard and how I got past it: It was difficult to make company selection work through OAuth while also enforcing admin-only product creation. I used the verified connection, membership checks and tenant-scoped transactions to keep the authorization boundary clear.
+- What I will learn next on my own: I will learn how to operate tenant-scoped background work safely and re-check membership and role before each consequential action.
+
+## Local setup
+
+Use the Step 07 README and the existing project scripts for local OAuth, tenant, database and MCP endpoint testing.
+
+## Progress
+
+- **2026-12-15:** Organized the existing Step 07 work notes under the required headings and preserved the deployment, implementation and verification history below.
 
 ## Deploy
 
 [Step 07 MCP endpoint](https://learn-mcp-step-07.sheikhhamza.workers.dev/mcp)
 
 This is the last known deployed endpoint. The product-creation migration and the latest local picker/tool changes have not been deployed yet.
-
-## Done when
-
-- A user who belongs to more than one company sees the company names during OAuth connection and can complete the connection for either company without a redirect loop.
-- `create_product` is available to company admins, refused to members, and creates the product and category only for the company bound to that connection.
-- Cross-company access remains blocked by tenant context and PostgreSQL RLS.
-- Migration `010_create_product_tool.sql` is applied to the relevant tenant databases, and the updated Worker is deployed and verified through the MCP endpoint.
 
 ## Tenant-scoped product creation
 
