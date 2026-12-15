@@ -1,6 +1,27 @@
-Live MCP URL: [Stockroom Step 05](https://learn-mcp-step-05.learn-mcp-step-01sheikhhamzaworkersdev.workers.dev/mcp)
+Live MCP URL: [Stockroom Step 05](https://learn-mcp-step-05.sheikhhamza.workers.dev/mcp)
 
-# Step 05 — Stockroom sales
+# Step 05 notes
+
+## Done When
+
+- [x] The Neon dev branch schema is migrated and seeded for the verified company.
+- [x] Read-only sales tools return normalized, company-scoped results.
+- [x] Type-checking and the required isolated-database tests pass.
+- [x] The deployed MCP endpoint is tested in Claude and ChatGPT with submission evidence collected.
+
+## IN MY WORDS
+
+- What I learned: I learned how to normalize Stockroom sales data from repeating spreadsheet fields into related tables for customers, orders, order items, products and categories.
+- What was hard and how I got past it: It was difficult to keep historical sale prices and conflicting customer details correct while removing duplication. I worked through the 1NF, 2NF and 3NF walkthrough and kept sale-time facts separate from current catalog data.
+- What I will learn next on my own: I will learn how to connect the normalized database through production-safe access, apply tenant isolation with row-level security, and test transactional tools.
+
+## Local setup
+
+Use the Neon dev-branch setup, migration, seed and local testing commands documented in the `Run it on your Neon dev branch` section below.
+
+## Progress
+
+- **2026-12-15:** Updated the live MCP URL to `https://learn-mcp-step-05.sheikhhamza.workers.dev/mcp`.
 
 ## Normalization walkthrough
 
