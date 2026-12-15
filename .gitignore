@@ -26,3 +26,6 @@ client_secret.json
 
 # Disposable local-only SSO provisioning database
 .sso-local/
+
+# Documentation
+env_guide.md

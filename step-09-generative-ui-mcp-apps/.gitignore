@@ -1,0 +1,8 @@
+node_modules/
+.cloudflare/
+.wrangler/
+dist/
+.dev.vars
+.env.*
+!.env.*.example
+src/widgets/generated.ts

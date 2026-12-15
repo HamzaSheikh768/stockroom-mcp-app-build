@@ -1,0 +1,60 @@
+{
+  "name": "learn-mcp-step-09",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build:widgets && node --env-file-if-exists=.env.cloudflare --env-file-if-exists=.env.retrieval-preview --env-file-if-exists=.dev.vars --env-file-if-exists=.env.hyperdrive ./node_modules/cf/bin/cf dev",
+    "build": "npm run build:widgets && npx cf build",
+    "test": "npm run build:widgets && node --env-file-if-exists=.env.test scripts/test.ts",
+    "test:auth": "vitest run",
+    "test:retrieval": "vitest run --config vitest.retrieval.config.ts",
+    "test:retrieval:db": "node --env-file-if-exists=.env.test node_modules/vitest/vitest.mjs run --config vitest.retrieval-db.config.ts",
+    "embed": "node --env-file-if-exists=.env.migrate --env-file-if-exists=.env.embeddings scripts/embed.ts",
+    "eval:retrieval": "node scripts/retrieval-eval.ts",
+    "profile:retrieval": "node --env-file-if-exists=.env.migrate --env-file-if-exists=.env.hyperdrive --env-file-if-exists=.env.embeddings scripts/profile-retrieval.ts",
+    "db:migrate": "node --env-file-if-exists=.env.migrate scripts/db.ts migrate",
+    "db:migrate:tenants": "node --env-file-if-exists=.env.migrate scripts/migrate-tenant-databases.ts",
+    "db:seed": "node --env-file-if-exists=.env.migrate scripts/db.ts seed",
+    "db:demo-anomalies": "node --env-file-if-exists=.env.migrate scripts/db.ts demo-anomalies",
+    "sso:provision:local": "node --experimental-strip-types scripts/sso-provision-local.ts",
+    "deploy": "npm run build:widgets && node --env-file-if-exists=.env.cloudflare scripts/deploy.ts",
+    "typecheck": "npm run build:widgets && npx cf workers types && tsc",
+    "build:widgets": "node --experimental-strip-types scripts/build-widgets.ts",
+    "build:widgets:watch": "node --experimental-strip-types scripts/build-widgets.ts --watch"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "^1.7.30",
+    "@better-auth/infra": "^0.4.35",
+    "@better-auth/kysely-adapter": "1.7.30",
+    "@better-auth/mcp": "^1.7.30",
+    "@better-auth/sso": "^1.7.30",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "agents": "0.35.1",
+    "better-auth": "^1.7.30",
+    "jose": "^6.3.1",
+    "pg": "8.23.1",
+    "zod": "^4.6.7",
+    "@modelcontextprotocol/ext-apps": "^2.0.4"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.2",
+    "@cloudflare/vitest-plugin": "1.11.1",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "cf": "^1.0.0",
+    "miniflare": "5.20261207.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "esbuild": "^0.27.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2"
+  },
+  "allowScripts": {
+    "workerd@1.20261208.1": true,
+    "workerd@1.20261207.1": true,
+    "esbuild@0.28.2": true
+  }
+}
