@@ -1,4 +1,16 @@
-https://learn-mcp-step-01.sheikhhamzaworkersdev.workers.dev/mcp
+https://learn-mcp-step-01.sheikhhamza.workers.dev/mcp
+
+## Deployment status
+
+- Current endpoint: `https://learn-mcp-step-01.sheikhhamza.workers.dev/mcp`
+- Live verification: HTTP 200; `greet` returned a structured response for `Stockroom`.
+
+## Done when
+
+- [x] The deployed Worker exposes the `greet` and `get_time` tools at `/mcp`.
+- [x] The new `sheikhhamza.workers.dev` endpoint responds successfully.
+- [x] The concurrency test and TypeScript type-check pass.
+- [x] The endpoint is ready to test in Claude and ChatGPT.
 
 Run commands from `step-01-hello-world/`:
 
