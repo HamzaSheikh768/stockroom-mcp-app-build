@@ -1,0 +1,2 @@
+CREATE TABLE tenantDatabase (organizationId TEXT PRIMARY KEY NOT NULL REFERENCES organization(id) ON DELETE CASCADE, tier TEXT NOT NULL CHECK (tier IN ('shared', 'enterprise')), bindingName TEXT NOT NULL CHECK (bindingName IN ('HYPERDRIVE', 'ENTERPRISE_HYPERDRIVE')), updatedAt TEXT NOT NULL, CHECK ((tier = 'shared' AND bindingName = 'HYPERDRIVE') OR (tier = 'enterprise' AND bindingName = 'ENTERPRISE_HYPERDRIVE')));
+CREATE UNIQUE INDEX tenantDatabase_one_enterprise_binding ON tenantDatabase(bindingName) WHERE tier = 'enterprise';
