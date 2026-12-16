@@ -6,3 +6,5 @@ dist/
 .env.*
 !.env.*.example
 src/widgets/generated.ts
+
+env_guide.md

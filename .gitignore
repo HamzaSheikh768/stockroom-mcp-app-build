@@ -19,5 +19,7 @@ coverage/
 # OS and editor clutter
 .DS_Store
 
+client_secret.json
+
 # Hyperdrive request with a database password (docs/cloudflare-cli-with-your-agent.md)
 hyperdrive.json
