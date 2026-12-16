@@ -21,11 +21,3 @@ coverage/
 
 # Hyperdrive request with a database password (docs/cloudflare-cli-with-your-agent.md)
 hyperdrive.json
-
-client_secret.json
-
-# Disposable local-only SSO provisioning database
-.sso-local/
-
-# Documentation
-env_guide.md
