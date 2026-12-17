@@ -321,12 +321,13 @@ def run_findings(step, n):
     out = []
     if not os.path.isdir(os.path.join(step, "node_modules")):
         return [(None, "Typecheck and tests", "node_modules is missing: run `npm install` in the step first (or run the check without --run)")]
-    if not shutil.which("npm"):
+    npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
+    if not npm:
         return [(None, "Typecheck and tests", "npm isn't installed here (the chat tab can't run them): run the check in your project thread or the Code tab")]
     pkg = json.loads(read(os.path.join(step, "package.json")) or "{}")
     for s in ("typecheck", "test"):
         if s not in pkg.get("scripts", {}): continue
-        cmd = ["npm", "run", s] if s != "test" else ["npm", "test", "--", "--run"]
+        cmd = [npm, "run", s] if s != "test" else [npm, "test", "--", "--run"]
         code, text = run_cmd(cmd, step)
         summary = " / ".join(l.strip() for l in tail(text, 40) if re.search(r"(?i)(tests?\s+\d|passed|failed|error TS|Test Files)", l))[:400]
         out.append((code == 0, f"`npm {'run ' if s != 'test' else ''}{s}` passes", f"`npm {s}` exited with code {code}. " + error_lines(text)))
@@ -378,13 +379,17 @@ def mcp_body(method, rid=1):
 
 def http(url, data=None, headers=None, timeout=20):
     """One request with no retries. Returns (status, headers, body text), or (None, {}, reason) if it never reached a server."""
-    import urllib.request, urllib.error
+    import urllib.request, urllib.error, http.client
+    def body(response, limit):
+        try: return response.read(limit).decode("utf-8", "replace")
+        except http.client.IncompleteRead as error:
+            return error.partial[:limit].decode("utf-8", "replace")
     req = urllib.request.Request(url, data=data, headers=headers or {}, method="POST" if data is not None else "GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, dict(r.headers), r.read(200000).decode("utf-8", "replace")
+            return r.status, dict(r.headers), body(r, 200000)
     except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers or {}), e.read(20000).decode("utf-8", "replace")
+        return e.code, dict(e.headers or {}), body(e, 20000)
     except Exception as e:  # DNS, TLS, timeout, refused: the server wasn't reached
         return None, {}, f"{type(e).__name__}: {e}"[:200]
 
@@ -580,8 +585,10 @@ def cmd_selftest(a):
             def log_message(self, *a): pass
             def send(self, code, body, ctype="application/json", extra=None):
                 self.send_response(code); self.send_header("Content-Type", ctype)
+                self.send_header("Transfer-Encoding", "chunked")
                 for k, v in (extra or {}).items(): self.send_header(k, v)
-                self.end_headers(); self.wfile.write(body.encode())
+                payload = body.encode()
+                self.end_headers(); self.wfile.write(f"{len(payload):X}\r\n".encode() + payload + b"\r\n0\r\n\r\n")
             def do_GET(self):
                 if self.path == "/auth/meta": self.send(200, json.dumps({"resource": "x", "authorization_servers": ["http://127.0.0.1/"]}))
                 else: self.send(404, "{}")

@@ -23,3 +23,8 @@ client_secret.json
 
 # Hyperdrive request with a database password (docs/cloudflare-cli-with-your-agent.md)
 hyperdrive.json
+
+# Generated widgets and enterprise Hyperdrive requests in any step
+**/src/widgets/generated.ts
+hyperdrive.enterprise.json
+
