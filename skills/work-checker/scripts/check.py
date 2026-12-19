@@ -259,13 +259,14 @@ def notes_findings(step, n):
     t = read(p); out = []
     head = "\n".join(t.strip().splitlines()[:8])
     if 1 <= n <= 21:
-        out.append((bool(URL_RE.search(head)), "NOTES.md starts with the live /mcp URL", "no https://…/mcp URL in the first lines of NOTES.md"))
-        if URL_RE.search(head):
-            u = URL_RE.search(head).group(0)
+        url_match = URL_RE.search(head)
+        out.append((url_match is not None, "NOTES.md starts with the live /mcp URL", "no https://…/mcp URL in the first lines of NOTES.md"))
+        if url_match is not None:
+            u = url_match.group(0)
             out.append((f"step-{n:02d}" in u or n == 21 or "workers.dev" not in u, "The URL is this step's Worker", f"the URL `{u}` names another step"))
     route = re.search(r"^Route:\s*(.+)$", t, re.M); hours = re.search(r"^Hours:\s*(.+)$", t, re.M)
-    out.append((bool(route) and "/" not in route.group(1), "A Route line (one route kept)", "no `Route:` line, or more than one route left in it (layout in docs/notes-template.md)"))
-    out.append((bool(hours) and "___" not in hours.group(1) and bool(re.search(r"\d", hours.group(1))), "An Hours line with your hours", "no `Hours:` line with numbers (layout in docs/notes-template.md)"))
+    out.append((route is not None and "/" not in route.group(1), "A Route line (one route kept)", "no `Route:` line, or more than one route left in it (layout in docs/notes-template.md)"))
+    out.append((hours is not None and "___" not in hours.group(1) and bool(re.search(r"\d", hours.group(1))), "An Hours line with your hours", "no `Hours:` line with numbers (layout in docs/notes-template.md)"))
     if 1 <= n <= 21:
         out.append((bool(re.search(r"(?im)^practice:\s*1\s*[.:)]?\s*[A-D]", t)), "Practice answers line (`Practice: 1 B, 2 D, …`)", "no `Practice:` line: step 22's scorer reads it (not graded)"))
     if n in MILESTONE_STEPS:
@@ -384,7 +385,7 @@ def http(url, data=None, headers=None, timeout=20):
         try: return response.read(limit).decode("utf-8", "replace")
         except http.client.IncompleteRead as error:
             return error.partial[:limit].decode("utf-8", "replace")
-    req = urllib.request.Request(url, data=data, headers=headers or {}, method="POST" if data is not None else "GET")
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": "Mozilla/5.0 (compatible; work-checker/1)", **(headers or {})}, method="POST" if data is not None else "GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, dict(r.headers), body(r, 200000)
@@ -414,6 +415,7 @@ def live_findings(step, n, url=None):
         return [(False, "A live /mcp URL to call", "no https://…/mcp URL in the first lines of NOTES.md, so the live server wasn't called")]
     out = []
     h = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+         "User-Agent": "Mozilla/5.0 (compatible; work-checker/1)",
          "MCP-Protocol-Version": LIVE_PROTOCOL, "Mcp-Method": "tools/list"}
     st, hd, body = http(url, mcp_body("tools/list"), h)
     if st is None:
@@ -582,7 +584,7 @@ def cmd_selftest(a):
         # --live against a local stand-in server (no network needed)
         import http.server, threading
         class H(http.server.BaseHTTPRequestHandler):
-            def log_message(self, *a): pass
+            def log_message(self, format, *args): pass
             def send(self, code, body, ctype="application/json", extra=None):
                 self.send_response(code); self.send_header("Content-Type", ctype)
                 self.send_header("Transfer-Encoding", "chunked")
