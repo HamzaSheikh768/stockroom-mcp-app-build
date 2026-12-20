@@ -37,6 +37,7 @@ async function createUserInCompanies(
   auth: Awaited<ReturnType<typeof getAuth>>,
   origin: string,
   companyIds: string[],
+  role: "member" | "admin" = "member",
 ): Promise<{ cookie: string; userId: string }> {
   const email = `task-boundary-${crypto.randomUUID()}@example.test`;
   const signup = await auth.handler(new Request(`${origin}/api/auth/sign-up/email`, {
@@ -49,8 +50,8 @@ async function createUserInCompanies(
   for (const organizationId of companyIds) {
     await env.AUTH_DB.prepare("INSERT OR IGNORE INTO organization (id, name, slug, createdAt) VALUES (?1, ?2, ?3, ?4)")
       .bind(organizationId, organizationId, organizationId, now).run();
-    await env.AUTH_DB.prepare("INSERT INTO member (id, organizationId, userId, role, createdAt) VALUES (?1, ?2, ?3, 'member', ?4)")
-      .bind(crypto.randomUUID(), organizationId, userId, now).run();
+    await env.AUTH_DB.prepare("INSERT INTO member (id, organizationId, userId, role, createdAt) VALUES (?1, ?2, ?3, ?4, ?5)")
+      .bind(crypto.randomUUID(), organizationId, userId, role, now).run();
   }
   return { cookie: cookieHeader(signup), userId };
 }
@@ -279,3 +280,86 @@ it("cancelling a task terminates its Workflow run and marks the report cancelled
     await deleteUser(user.userId);
   }
 }, 120_000);
+
+it("cancels a task waiting in input_required when its starter is removed before answering", async () => {
+  const auth = await getAuth();
+  const origin = new URL(env.BETTER_AUTH_URL).origin;
+  const clientId = await addTestOAuthClient(env.AUTH_DB, "Task runtime authority", mcpResource);
+  const starter = await createUserInCompanies(auth, origin, [companyA]);
+  const observer = await createUserInCompanies(auth, origin, [companyA], "admin");
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const customerId = `task-wait-customer-${suffix}`;
+  const orderPrefix = `task-wait-${suffix}-`;
+  const year = new Date().getUTCFullYear();
+  let taskId: string | null = null;
+
+  try {
+    // Why: The large-report confirmation only appears when the report year has more than 250 orders.
+    // Does: Adds temporary company orders for this test only, removed in finally.
+    await forTenant({ orgId: companyA, connectionString: ownerUrl, onError: () => {} }, async (client) => {
+      await client.query("INSERT INTO sales.customers (org_id, customer_id, name, email, city) VALUES ($1, $2, $3, $4, $5)",
+        [companyA, customerId, "Task wait customer", `${customerId}@example.test`, "Karachi"]);
+      await client.query(`
+        INSERT INTO sales.orders (org_id, order_id, customer_id, sold_at)
+        SELECT $1, $2 || lpad(g::text, 4, '0'), $3, make_timestamptz($4, 1 + (g % 12), 1 + (g % 25), 12, 0, 0, 'UTC')
+        FROM generate_series(1, 260) AS g`, [companyA, orderPrefix, customerId, year]);
+    });
+
+    const token = await issueCompanyToken(auth, origin, starter.cookie, companyA, clientId);
+    const observerToken = await issueCompanyToken(auth, origin, observer.cookie, companyA, clientId);
+    const start = await callMcp(token, "tools/call", {
+      name: "generate_sales_report",
+      arguments: { year, idempotencyKey: `task-wait-${suffix}` },
+    }, { name: "generate_sales_report", capabilities: { tasks: true, elicitation: true } });
+    expect(start.error).toBeUndefined();
+    const handle = readObject(start.result);
+    expect(handle.resultType).toBe("task");
+    taskId = String(handle.taskId);
+
+    let waiting = await taskState(token, taskId);
+    for (let attempt = 0; attempt < 20 && waiting.status !== "input_required"; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      waiting = await taskState(token, taskId);
+    }
+    expect(waiting.status).toBe("input_required");
+    expect(waiting.inputRequests).toBeTruthy();
+
+    // Why: The starter loses the right to answer while the task is paused.
+    // Does: Removes only the membership row, then checks that the next /mcp request is refused.
+    await env.AUTH_DB.prepare("DELETE FROM member WHERE userId = ?1 AND organizationId = ?2")
+      .bind(starter.userId, companyA).run();
+    const refused = await fetchWorker(new Request(mcpResource, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`, "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream", "MCP-Protocol-Version": "2026-07-28",
+        "Mcp-Method": "tasks/update", "Mcp-Name": taskId, host: new URL(mcpResource).host,
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0", id: crypto.randomUUID(), method: "tasks/update",
+        params: { taskId, inputResponses: { [CONFIRM_KEY]: { action: "accept", content: { confirmLargeReport: true } } } },
+      }),
+    }));
+    expect(refused.status).toBe(403);
+
+    // Why: A removed starter must not leave the task open to wait forever; checking it cancels it.
+    // Does: An active company admin polls the task and receives cancelled with a clear reason.
+    const cancelled = await taskState(observerToken, taskId);
+    expect(cancelled.status).toBe("cancelled");
+    expect(String(cancelled.statusMessage)).toContain("no longer a member");
+    expect((await (await env.SALES_REPORT_WORKFLOW.get(taskId)).status()).status).toBe("terminated");
+    expect(await reportStatus(companyA, taskId)).toEqual({ report: "cancelled", task: "cancelled" });
+  } finally {
+    if (taskId) {
+      await terminateQuietly(taskId);
+      await deleteReportRows(companyA, [taskId]).catch(() => {});
+    }
+    await forTenant({ orgId: companyA, connectionString: ownerUrl, onError: () => {} }, async (client) => {
+      await client.query("DELETE FROM sales.order_items WHERE org_id = $1 AND order_id LIKE $2", [companyA, `${orderPrefix}%`]);
+      await client.query("DELETE FROM sales.orders WHERE org_id = $1 AND order_id LIKE $2", [companyA, `${orderPrefix}%`]);
+      await client.query("DELETE FROM sales.customers WHERE org_id = $1 AND customer_id = $2", [companyA, customerId]);
+    }).catch(() => {});
+    await deleteUser(starter.userId);
+    await deleteUser(observer.userId);
+  }
+}, 180_000);

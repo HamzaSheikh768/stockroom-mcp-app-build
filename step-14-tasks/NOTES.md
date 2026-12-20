@@ -20,7 +20,7 @@ The Step 14 Worker is connected in Claude and ChatGPT as `learn-mcp-step-14`. It
 - [x] Cross-company refusal checked live between Claude and ChatGPT, and in `test/tenancy/tasks.test.ts`.
 - [x] `npm run typecheck` passed, and `test/tenancy/tasks.test.ts` passed (2 tests: cross-company refusal and cancellation terminates the Workflow).
 - [x] Client support status recorded under [Client support status](#client-support-status) below: Claude and ChatGPT do not declare Tasks yet, so the fallback tools are used there.
-- [x] Runtime-authority test: remove the starter's membership while the task waits in `input_required` and assert it is cancelled instead of continuing.
+- [x] Runtime-authority test: the starter is removed while the task waits in `input_required`; their next request is refused with 403, and an active admin checking the task sees it cancelled with a clear reason (`no longer a member`) and the Workflow terminated.
 - [x] `claude.png` and `chatgpt.png` committed in this step's folder showing the report run finishing in each client (with the Tasks support note).
 - [x] Tagged `step-14-done`, pushed, and the submission form is updated.
 
@@ -36,13 +36,13 @@ Task state lives in Neon in `sales.report_tasks` and `sales.report_input_request
 
 When the report year has more than 250 orders, the task pauses in `input_required` with a `confirm-large-report` elicitation. Accepting (`confirmLargeReport: true`) continues the run; declining cancels it. Report approval for publishing still goes through `approve_report` by an active company admin, and the Workflow re-checks that role before publishing. The `TaskStatus` widget polls `get_report_status` as a tool call because it cannot call the protocol method `tasks/get` directly.
 
-Two deployed issues were found and fixed: migration `024_tasks.sql` had not been applied to the production Neon branch, so task creation failed until `npm run db:migrate` ran; and a completed task's ledger row stayed `working`, letting a late `tasks/cancel` relabel a completed task as cancelled. Now `tasks/get` persists the terminal state and `tasks/cancel` leaves a finished task unchanged.
+Two deployed issues were found and fixed: migration `024_tasks.sql` had not been applied to the production Neon branch, so task creation failed until `npm run db:migrate` ran; and a completed task's ledger row stayed `working`, letting a late `tasks/cancel` relabel a completed task as cancelled. Now `tasks/get` persists the terminal state and `tasks/cancel` leaves a finished task unchanged. For runtime authority, when a task is waiting in `input_required` and its starter is no longer a company member, an active member's `tasks/get` (or an `tasks/update` attempt) cancels the task, report and Workflow with a clear reason instead of leaving it open.
 
 ## Client support status
 
 - **Claude (claude.ai / Claude Desktop):** does not declare the MCP Tasks extension yet (Tasks is blank for Claude in the [client support matrix](https://modelcontextprotocol.io/extensions/client-matrix)). `generate_sales_report` returns "This client does not declare the MCP Tasks extension. Use start_sales_report and get_report_status instead." and creates nothing. The fallback tools work in Claude.
 - **ChatGPT (custom MCP server):** the Tasks extension is not declared either, so the fallback tools (`start_sales_report`, `get_report_status`, `approve_report`) were used there and work.
-- **Tasks protocol (`tasks/get`, `tasks/update`, `tasks/cancel`):** verified on the deployed Worker with raw JSON-RPC calls and in `test/tenancy/tasks.test.ts` (2 tests passing). A Tasks-capable client can use the task tools directly.
+- **Tasks protocol (`tasks/get`, `tasks/update`, `tasks/cancel`):** verified on the deployed Worker with raw JSON-RPC calls and in `test/tenancy/tasks.test.ts` (3 tests passing). A Tasks-capable client can use the task tools directly.
 
 ## Task run checks
 
@@ -88,6 +88,11 @@ Keep `.dev.vars` and `.env.*` files out of Git. Deploy with the step's `scripts/
 - Found and fixed the task ledger staying `working` after completion, which allowed a late cancel to overwrite a completed task.
 - Ran deployed checks for the normal report, cross-company refusal, cancellation, late cancel and the large-report confirmation (decline and accept).
 - Claude started report `1baad2d4` in Stockroom Retail's company and kept it `awaiting_approval`; ChatGPT, in Sheikh's company, was refused both `get_report_status` and `approve_report` for it.
+
+### 2026-12-21
+
+- Added the runtime-authority check for a task waiting in `input_required`: when an active company member checks the task after its starter was removed, the task, report and Workflow are cancelled with a clear reason. `src/tasks.ts` now does this in `get()` and `update()`, and `test/tenancy/tasks.test.ts` covers it with temporary 260-order data that is removed afterwards.
+- Ran the typecheck and `test/tenancy/tasks.test.ts`: 3 tests passed.
 
 ## Reflection
 

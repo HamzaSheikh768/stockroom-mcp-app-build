@@ -166,6 +166,24 @@ class PersistentTaskStore implements TaskStore {
     };
   }
 
+  private async cancelForRemovedStarter(task: TaskRow): Promise<DetailedTask> {
+    const reason = "The user who started this task is no longer a member of this company; the task was cancelled.";
+    // Why: A removed starter can no longer answer, so the waiting task must stop instead of staying open.
+    // Does: Cancels the task ledger row, the report row and the paused Workflow with a clear reason.
+    await this.query(`
+      UPDATE sales.report_tasks SET status = 'cancelled', status_message = $3,
+        input_requests = '{}'::jsonb, updated_at = now()
+      WHERE org_id = $1 AND run_id = $2 AND status NOT IN ('completed','failed','cancelled')`,
+    [this.tenant.orgId, task.run_id, reason]);
+    await this.query(`
+      UPDATE sales.reports SET status = 'cancelled', current_stage = 'cancelled',
+        failure_message = $3, updated_at = now()
+      WHERE org_id = $1 AND run_id = $2 AND status IN ('awaiting_input','running')`,
+    [this.tenant.orgId, task.run_id, reason]);
+    try { await (await this.workflow.get(task.run_id)).terminate(); } catch { /* already finished */ }
+    return { ...this.base(task), status: "cancelled", statusMessage: reason };
+  }
+
   private allowed(access?: TaskAccess): boolean {
     // Fail closed: a task carries the company principal; a different principal never sees it.
     return access?.principal === buildPrincipal(this.tenant.orgId);
@@ -228,6 +246,13 @@ class PersistentTaskStore implements TaskStore {
     const isStarter = task.starter_user_id === this.tenant.userId;
     // Draft tasks belong to the starter and admins; published results are visible to all active members.
     if (!isStarter && role !== "admin" && report?.status !== "published") return undefined;
+
+    // Why: Runtime authority matters while a task waits for an answer: the starter may have been removed.
+    // Does: An active company member polling a waiting task sees it cancelled instead of left open.
+    const starterRole = isStarter ? role : await currentRole(task.starter_user_id, this.tenant.orgId);
+    if (!starterRole && (task.status === "input_required" || report?.status === "awaiting_input")) {
+      return this.cancelForRemovedStarter(task);
+    }
 
     // Why: The Workflow instance is the source of truth for task lifecycle.
     // Does: tasks/get asks Cloudflare for the instance status before mapping it to an MCP task status.
@@ -316,8 +341,14 @@ class PersistentTaskStore implements TaskStore {
     const task = await this.taskRow(taskId);
     if (!task) return false;
     // Why: Only the same company+user who started the task may answer its confirmation.
-    // Does: Rejects a different user even if they are an admin in the same company.
-    if (task.starter_user_id !== this.tenant.userId) return false;
+    // Does: Rejects a different user even if they are an admin in the same company, and cancels a
+    // waiting task whose starter was removed instead of letting it stay open.
+    if (task.starter_user_id !== this.tenant.userId) {
+      if (task.status === "input_required" && !(await currentRole(task.starter_user_id, this.tenant.orgId))) {
+        await this.cancelForRemovedStarter(task);
+      }
+      return false;
+    }
     if (task.status !== "input_required") return true;
 
     const pending = task.input_requests[CONFIRM_KEY];
