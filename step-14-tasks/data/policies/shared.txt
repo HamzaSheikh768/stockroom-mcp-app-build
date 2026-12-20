@@ -1,0 +1,11 @@
+# Sales policies
+
+1. New customers may receive an introductory discount of up to 10%.
+2. Any larger discount requires manager approval before it is quoted.
+3. Opened items cannot be returned unless they are defective.
+   Defective items must be reported within seven days of delivery.
+4. Unopened goods can be returned within 30 days of delivery.
+5. Approved credit accounts pay in 30 days (Net 30).
+6. A buyer must provide the original invoice when requesting a return.
+7. Orders under $100 must be paid before dispatch.
+8. Customers can cancel an order until it ships.
