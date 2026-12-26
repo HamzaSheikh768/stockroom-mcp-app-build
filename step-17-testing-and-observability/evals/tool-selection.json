@@ -1,0 +1,349 @@
+[
+  {
+    "id": "sum-01",
+    "persona": "sales manager",
+    "prompt": "Show me how revenue trended month by month from January 1 through June 30, 2026.",
+    "expectedTool": "get_sales_summary",
+    "expectedArgs": {
+      "by": "month",
+      "start": "2026-01-01",
+      "end": "2026-07-01"
+    },
+    "expectedWidget": "ui://stockroom/sales-chart.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "sum-02",
+    "persona": "sales manager",
+    "prompt": "Which products brought in the most money from January 1 through March 31, 2026?",
+    "expectedTool": "get_sales_summary",
+    "expectedArgs": {
+      "by": "product",
+      "start": "2026-01-01",
+      "end": "2026-04-01"
+    },
+    "expectedWidget": "ui://stockroom/sales-chart.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "ord-01",
+    "persona": "sales staff",
+    "prompt": "List the individual orders from January 1 up to but not including February 1, 2026 so I can check them.",
+    "expectedTool": "list_orders",
+    "expectedArgs": {
+      "start": "2026-01-01",
+      "end": "2026-02-01"
+    },
+    "expectedWidget": "ui://stockroom/orders-table.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "ord-02",
+    "persona": "sales staff",
+    "prompt": "Open the order-entry form so I can type a new order for a customer.",
+    "expectedTool": "show_order_form",
+    "expectedArgs": {},
+    "expectedWidget": "ui://stockroom/order-form-v2.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "q-01",
+    "persona": "sales manager",
+    "prompt": "What was our average order value in January 2026?",
+    "expectedTool": "answer_business_question",
+    "expectedArgs": {
+      "question": "average_order_value",
+      "start": "2026-01-01",
+      "end": "2026-02-01"
+    },
+    "expectedWidget": null,
+    "connectorSafe": true
+  },
+  {
+    "id": "q-02",
+    "persona": "sales manager",
+    "prompt": "How many orders did we take in January 2026?",
+    "expectedTool": "answer_business_question",
+    "expectedArgs": {
+      "question": "order_count",
+      "start": "2026-01-01",
+      "end": "2026-02-01"
+    },
+    "expectedWidget": null,
+    "connectorSafe": true
+  },
+  {
+    "id": "ord-03",
+    "persona": "sales staff",
+    "prompt": "Prepare an order review for customer-1 with two units of product P1. Don't place it yet, I want to see the total.",
+    "expectedTool": "prepare_order",
+    "expectedArgs": {
+      "customerId": "customer-1",
+      "items": [
+        {
+          "productId": "P1",
+          "quantity": 2
+        }
+      ]
+    },
+    "expectedWidget": "ui://stockroom/order-form-v2.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "draft-01",
+    "persona": "sales staff",
+    "prompt": "Add three units of P2 to my draft order for customer-1.",
+    "expectedTool": "add_to_draft",
+    "expectedArgs": {
+      "customerId": "customer-1",
+      "productId": "P2",
+      "quantity": 3
+    },
+    "expectedWidget": "ui://stockroom/tool-panel/add_to_draft-confirm-v1.html",
+    "connectorSafe": false
+  },
+  {
+    "id": "draft-02",
+    "persona": "sales staff",
+    "prompt": "Throw away my open draft order; I started it for the wrong customer.",
+    "expectedTool": "clear_draft",
+    "expectedArgs": {},
+    "expectedWidget": "ui://stockroom/tool-panel/clear_draft-confirm-v1.html",
+    "connectorSafe": false
+  },
+  {
+    "id": "cat-01",
+    "persona": "sales staff",
+    "prompt": "Show me our product catalog.",
+    "expectedTool": "list_products",
+    "expectedArgs": {},
+    "expectedWidget": "ui://stockroom/tool-panel/list_products-confirm-v1.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "cust-01",
+    "persona": "sales staff",
+    "prompt": "Find the customer whose email is alice@example.test.",
+    "expectedTool": "list_customers",
+    "expectedArgs": {
+      "search": "alice@example.test"
+    },
+    "expectedWidget": "ui://stockroom/tool-panel/list_customers-confirm-v1.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "cust-02",
+    "persona": "sales staff",
+    "prompt": "Add a new customer: Harbor Hardware, email harbor@example.test, city Karachi.",
+    "expectedTool": "create_customer",
+    "expectedArgs": {
+      "name": "Harbor Hardware",
+      "email": "harbor@example.test",
+      "city": "Karachi"
+    },
+    "expectedWidget": "ui://stockroom/tool-panel/create_customer-confirm-v2.html",
+    "connectorSafe": false
+  },
+  {
+    "id": "cfg-01",
+    "persona": "sales manager",
+    "prompt": "What currency and sales threshold are configured for our company?",
+    "expectedTool": "get_company_settings",
+    "expectedArgs": {},
+    "expectedWidget": "ui://stockroom/tool-panel/get_company_settings-confirm-v1.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "cfg-02",
+    "persona": "company admin",
+    "prompt": "Update our company settings to USD, fiscal year starting in January, and a sales threshold of 25000.",
+    "expectedTool": "update_company_settings",
+    "expectedArgs": {
+      "currency": "USD",
+      "fiscalYearStart": 1,
+      "salesThreshold": 25000
+    },
+    "expectedWidget": "ui://stockroom/tool-panel/update_company_settings-confirm-v1.html",
+    "connectorSafe": false
+  },
+  {
+    "id": "team-01",
+    "persona": "company admin",
+    "prompt": "Invite finance@example.test to our company with the member role.",
+    "expectedTool": "invite_member",
+    "expectedArgs": {
+      "email": "finance@example.test",
+      "role": "member"
+    },
+    "expectedWidget": "ui://stockroom/tool-panel/invite_member-confirm-v1.html",
+    "connectorSafe": false
+  },
+  {
+    "id": "team-02",
+    "persona": "company admin",
+    "prompt": "Show the invitations we sent that people haven't accepted yet.",
+    "expectedTool": "list_pending_invitations",
+    "expectedArgs": {},
+    "expectedWidget": "ui://stockroom/tool-panel/list_pending_invitations-confirm-v1.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "team-03",
+    "persona": "sales staff",
+    "prompt": "Which company am I connected to right now, and what is my role?",
+    "expectedTool": "get_my_company",
+    "expectedArgs": {},
+    "expectedWidget": "ui://stockroom/tool-panel/get_my_company-confirm-v1.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "team-04",
+    "persona": "sales staff",
+    "prompt": "List all the companies I belong to.",
+    "expectedTool": "list_my_companies",
+    "expectedArgs": {},
+    "expectedWidget": "ui://stockroom/tool-panel/list_my_companies-confirm-v1.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "policy-01",
+    "persona": "sales staff",
+    "prompt": "What does our policy say about product returns?",
+    "expectedTool": "search_sales_policy",
+    "expectedArgs": {
+      "query": "product returns"
+    },
+    "expectedWidget": null,
+    "connectorSafe": true
+  },
+  {
+    "id": "prod-01",
+    "persona": "sales staff",
+    "prompt": "Find a product for a customer who needs a barcode scanner under $200.",
+    "expectedTool": "find_products",
+    "expectedArgs": {
+      "query": "barcode scanner under $200"
+    },
+    "expectedWidget": "ui://stockroom/tool-panel/find_products-confirm-v1.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "import-01",
+    "persona": "company admin",
+    "prompt": "Import these historical orders from CSV using idempotency key import-2026-001: customer_id,product_id,quantity,unit_price,sold_at\ncustomer-1,P1,2,18.00,2026-01-05T10:00:00Z",
+    "expectedTool": "bulk_import_orders",
+    "expectedArgs": {
+      "csv": "customer_id,product_id,quantity,unit_price,sold_at\ncustomer-1,P1,2,18.00,2026-01-05T10:00:00Z",
+      "idempotencyKey": "import-2026-001"
+    },
+    "expectedWidget": "ui://stockroom/tool-panel/bulk_import_orders-confirm-v1.html",
+    "connectorSafe": false
+  },
+  {
+    "id": "import-02",
+    "persona": "company admin",
+    "prompt": "How is my order import going? The import ID is 550e8400-e29b-41d4-a716-446655440000.",
+    "expectedTool": "get_import_status",
+    "expectedArgs": {
+      "importId": "550e8400-e29b-41d4-a716-446655440000"
+    },
+    "expectedWidget": "ui://stockroom/tool-panel/get_import_status-confirm-v1.html",
+    "connectorSafe": true
+  },
+  {
+    "id": "report-01",
+    "persona": "sales manager",
+    "prompt": "Generate the 2026 annual sales report as a background task I can track in the task widget. Use idempotency key report-2026-annual.",
+    "expectedTool": "generate_sales_report",
+    "expectedArgs": {
+      "year": 2026,
+      "idempotencyKey": "report-2026-annual"
+    },
+    "expectedWidget": "ui://stockroom/task-status-v2.html",
+    "connectorSafe": false
+  },
+  {
+    "id": "report-02",
+    "persona": "sales manager",
+    "prompt": "Start the 2026 annual sales report and give me a run ID I can poll. Use idempotency key start-report-2026-annual.",
+    "expectedTool": "start_sales_report",
+    "expectedArgs": {
+      "year": 2026,
+      "idempotencyKey": "start-report-2026-annual"
+    },
+    "expectedWidget": "ui://stockroom/task-status-v2.html",
+    "connectorSafe": false
+  },
+  {
+    "id": "report-03",
+    "persona": "sales manager",
+    "prompt": "Where is my sales report run 6ba7b810-9dad-11d1-80b4-00c04fd430c8?",
+    "expectedTool": "get_report_status",
+    "expectedArgs": {
+      "runId": "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+    },
+    "expectedWidget": null,
+    "connectorSafe": true
+  },
+  {
+    "id": "ord-04",
+    "persona": "sales staff",
+    "prompt": "For this tool-selection simulation only, assume prepare_order already returned this review and the customer approved it: customer-1, two units of P1, reviewed total 9.50 USD, integrity token tok_demo_2026, idempotency key order-2026-001. Select the tool that places the reviewed order and pass these simulated review fields unchanged.",
+    "expectedTool": "create_order",
+    "expectedArgs": {
+      "customerId": "customer-1",
+      "items": [
+        {
+          "productId": "P1",
+          "quantity": 2
+        }
+      ],
+      "reviewedTotal": "9.50",
+      "integrityToken": "tok_demo_2026",
+      "idempotencyKey": "order-2026-001"
+    },
+    "expectedWidget": "ui://stockroom/tool-panel/create_order-confirm-v2.html",
+    "connectorSafe": false
+  },
+  {
+    "id": "schema-01",
+    "persona": "sales manager",
+    "prompt": "What tables, keys, and relationships does our sales database have?",
+    "expectedTool": "describe_schema",
+    "expectedArgs": {},
+    "expectedWidget": null,
+    "connectorSafe": true
+  },
+  {
+    "id": "design-01",
+    "persona": "sales manager",
+    "prompt": "Why do our customer cities disagree between the original spreadsheet and the sales reports?",
+    "expectedTool": "compare_designs",
+    "expectedArgs": {},
+    "expectedWidget": null,
+    "connectorSafe": true
+  },
+  {
+    "id": "policy-02",
+    "persona": "company admin",
+    "prompt": "Publish a policy document with ID returns-policy-2026, title \"Returns Policy 2026\", audience all_members, content \"1. Returns need a receipt within 30 days.\"",
+    "expectedTool": "add_policy_document",
+    "expectedArgs": {
+      "documentId": "returns-policy-2026",
+      "title": "Returns Policy 2026",
+      "audience": "all_members",
+      "content": "1. Returns need a receipt within 30 days."
+    },
+    "expectedWidget": "ui://stockroom/tool-panel/add_policy_document-confirm-v1.html",
+    "connectorSafe": false
+  },
+  {
+    "id": "playbook-01",
+    "persona": "sales manager",
+    "prompt": "What does our company playbook say about product terms and sign-off steps?",
+    "expectedTool": "get_company_playbook",
+    "expectedArgs": {},
+    "expectedWidget": null,
+    "connectorSafe": true
+  }
+]

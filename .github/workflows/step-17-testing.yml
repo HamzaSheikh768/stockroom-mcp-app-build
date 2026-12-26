@@ -1,0 +1,72 @@
+name: Step 17 tests and architecture
+
+on:
+  push: {}
+  pull_request:
+    paths:
+      - 'step-17-testing-and-observability/**'
+      - '.github/workflows/step-17-testing.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: stockroom_test_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-owner-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d stockroom_test_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL_DIRECT: postgres://postgres:ci-owner-password@127.0.0.1:5432/stockroom_test_ci
+      TEST_DATABASE_URL: postgres://stockroom_connector:ci-connector-password@127.0.0.1:5432/stockroom_test_ci
+      DATABASE_URL_DIRECT: postgres://postgres:ci-owner-password@127.0.0.1:5432/stockroom_test_ci
+      DEV_DATABASE_TARGET: postgres://postgres:ci-owner-password@127.0.0.1:5432/stockroom_test_ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+
+      # Why: The migrations expect the reader and connector roles to exist before
+      # they run (the connector is created without a password by migration 006,
+      # so CI creates both logins first with disposable test-only passwords).
+      - name: Provision disposable test roles
+        env:
+          PGPASSWORD: ci-owner-password
+        run: |
+          psql -h 127.0.0.1 -U postgres -d stockroom_test_ci -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE stockroom_reader LOGIN PASSWORD 'ci-reader-password';
+          CREATE ROLE stockroom_connector LOGIN PASSWORD 'ci-connector-password'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
+          SQL
+
+      - name: Apply business database migrations
+        run: npm run db:migrate
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Runs unit tests in the Workers runtime, the database/queue integration
+      # tests, the multi-tenant sales suite, the OAuth/tenant boundary suite and
+      # the cross-tenant task suite (see scripts/test.ts).
+      - name: Unit, integration and cross-tenant tests
+        run: npm test
