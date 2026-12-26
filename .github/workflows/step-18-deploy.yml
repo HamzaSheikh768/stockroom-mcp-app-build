@@ -1,0 +1,184 @@
+name: Step 18 deploy and test
+
+# Why: Staging deploys automatically from main after tests pass, while production
+# waits for a reviewer on a protected GitHub Environment.
+# Kyun: Staging main se tests pass hone ke baad khud deploy hota hai, jabke
+# production protected GitHub Environment par reviewer ka intezar karta hai.
+# Does: Runs the step-17 test suite, builds once per mode and deploys that exact
+# prebuilt output; staging evals gate the production approval.
+# Kya karta hai: Step-17 test suite chalata hai, har mode ke liye aik dafa build
+# karta hai aur wahi prebuilt output deploy karta hai; staging evals production
+# approval se pehle gate hain.
+# If removed: A broken commit or a laptop deploy could reach paying clients.
+# Agar hata dein: Toota commit ya laptop deploy paying clients tak pahunch sakta hai.
+on:
+  # Why: Every push runs the step-18 tests; only a push to main moves on to
+  # staging and, after the eval gate and manual approval, production.
+  # Kyun: Har push step-18 tests chalata hai; sirf main par push staging tak
+  # jata hai aur eval gate aur manual approval ke baad production tak.
+  push: {}
+  pull_request:
+    paths:
+      - 'step-18-deploy-and-test/**'
+      - '.github/workflows/step-18-deploy.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: step-18-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: stockroom_test_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-owner-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d stockroom_test_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL_DIRECT: postgres://postgres:ci-owner-password@127.0.0.1:5432/stockroom_test_ci
+      TEST_DATABASE_URL: postgres://stockroom_connector:ci-connector-password@127.0.0.1:5432/stockroom_test_ci
+      DATABASE_URL_DIRECT: postgres://postgres:ci-owner-password@127.0.0.1:5432/stockroom_test_ci
+      DEV_DATABASE_TARGET: postgres://postgres:ci-owner-password@127.0.0.1:5432/stockroom_test_ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Provision disposable test roles
+        env:
+          PGPASSWORD: ci-owner-password
+        run: |
+          psql -h 127.0.0.1 -U postgres -d stockroom_test_ci -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE stockroom_reader LOGIN PASSWORD 'ci-reader-password';
+          CREATE ROLE stockroom_connector LOGIN PASSWORD 'ci-connector-password'
+            NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
+          SQL
+      - name: Apply business database migrations
+        run: npm run db:migrate
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit, integration and cross-tenant tests
+        run: npm test
+
+  staging:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      STEP18_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      STEP18_WORKER_URL: ${{ vars.STAGING_WORKER_URL }}
+      STEP18_STAGING_HOSTNAME: ${{ vars.STAGING_HOSTNAME }}
+      STEP18_AUTH_D1_ID: ${{ vars.STAGING_AUTH_D1_ID }}
+      STEP18_SETTINGS_KV_ID: ${{ vars.STAGING_SETTINGS_KV_ID }}
+      STEP18_HYPERDRIVE_ID: ${{ vars.STAGING_HYPERDRIVE_ID }}
+      STEP18_ENTERPRISE_HYPERDRIVE_ID: ${{ vars.STAGING_ENTERPRISE_HYPERDRIVE_ID }}
+      STEP18_POLICY_SEARCH_CUTOFF: ${{ vars.STAGING_POLICY_SEARCH_CUTOFF }}
+      STEP18_PRODUCT_SEARCH_CUTOFF: ${{ vars.STAGING_PRODUCT_SEARCH_CUTOFF }}
+      STEP18_RETRIEVAL_DEMO_ORG_IDS: ${{ vars.STAGING_RETRIEVAL_DEMO_ORG_IDS }}
+      STEP18_RETRIEVAL_DEMO_POLICY_CUTOFF: ${{ vars.STAGING_RETRIEVAL_DEMO_POLICY_CUTOFF }}
+      STEP18_RETRIEVAL_DEMO_PRODUCT_CUTOFF: ${{ vars.STAGING_RETRIEVAL_DEMO_PRODUCT_CUTOFF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Build widgets and build staging once
+        run: |
+          npm run build:widgets
+          node ./node_modules/cf/bin/cf build --mode staging
+      - name: Deploy the staging prebuilt output
+        run: node scripts/deploy.ts --mode staging --prebuilt
+      - name: Smoke check staging sign-in
+        run: curl --fail --silent --show-error --max-time 20 "${STEP18_WORKER_URL%/}/sign-in" > /dev/null
+      - name: Staging eval pass-rate gate
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STEP18_EVAL_MCP_TOKEN: ${{ secrets.STAGING_EVAL_MCP_TOKEN }}
+          STEP18_EVAL_MODEL: ${{ vars.STEP18_EVAL_MODEL }}
+          STEP18_EVAL_MIN_PASS_RATE: ${{ vars.STEP18_EVAL_MIN_PASS_RATE }}
+        run: node scripts/evals.ts --environment staging
+
+  production:
+    needs: [test, staging]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Why: Configure required reviewers on this protected GitHub Environment so
+    # production deploys pause for a person and never ship on a push alone.
+    # Kyun: Is protected GitHub Environment par required reviewers lagayein taake
+    # production deploys aik insaan ke liye rukein aur sirf push par na jayein.
+    # Does: Gates the production job and supplies production-scoped secrets/vars.
+    # Kya karta hai: Production job ko gate karta hai aur production-scoped secrets/vars deta hai.
+    # If removed: Production could deploy without manual approval.
+    # Agar hata dein: Production baghair manual approval deploy ho sakta hai.
+    environment: production
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      STEP18_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Why: Supplying the staging IDs lets the production descriptor fail
+      # closed if any production resource reuses a staging database, KV,
+      # Hyperdrive, queue or Workflow identifier.
+      STEP18_WORKER_URL: ${{ vars.STAGING_WORKER_URL }}
+      STEP18_STAGING_HOSTNAME: ${{ vars.STAGING_HOSTNAME }}
+      STEP18_AUTH_D1_ID: ${{ vars.STAGING_AUTH_D1_ID }}
+      STEP18_SETTINGS_KV_ID: ${{ vars.STAGING_SETTINGS_KV_ID }}
+      STEP18_HYPERDRIVE_ID: ${{ vars.STAGING_HYPERDRIVE_ID }}
+      STEP18_ENTERPRISE_HYPERDRIVE_ID: ${{ vars.STAGING_ENTERPRISE_HYPERDRIVE_ID }}
+      STEP18_PRODUCTION_HOSTNAME: ${{ vars.PRODUCTION_HOSTNAME }}
+      STEP18_PRODUCTION_AUTH_D1_ID: ${{ vars.PRODUCTION_AUTH_D1_ID }}
+      STEP18_PRODUCTION_SETTINGS_KV_ID: ${{ vars.PRODUCTION_SETTINGS_KV_ID }}
+      STEP18_PRODUCTION_HYPERDRIVE_ID: ${{ vars.PRODUCTION_HYPERDRIVE_ID }}
+      STEP18_PRODUCTION_ENTERPRISE_HYPERDRIVE_ID: ${{ vars.PRODUCTION_ENTERPRISE_HYPERDRIVE_ID }}
+      STEP18_PRODUCTION_POLICY_SEARCH_CUTOFF: ${{ vars.PRODUCTION_POLICY_SEARCH_CUTOFF }}
+      STEP18_PRODUCTION_PRODUCT_SEARCH_CUTOFF: ${{ vars.PRODUCTION_PRODUCT_SEARCH_CUTOFF }}
+      STEP18_PRODUCTION_RETRIEVAL_DEMO_ORG_IDS: ${{ vars.PRODUCTION_RETRIEVAL_DEMO_ORG_IDS }}
+      STEP18_PRODUCTION_RETRIEVAL_DEMO_POLICY_CUTOFF: ${{ vars.PRODUCTION_RETRIEVAL_DEMO_POLICY_CUTOFF }}
+      STEP18_PRODUCTION_RETRIEVAL_DEMO_PRODUCT_CUTOFF: ${{ vars.PRODUCTION_RETRIEVAL_DEMO_PRODUCT_CUTOFF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Build widgets and build production once
+        run: |
+          npm run build:widgets
+          node ./node_modules/cf/bin/cf build --mode production
+      - name: Deploy the production prebuilt output
+        run: node scripts/deploy.ts --mode production --prebuilt
+      - name: Smoke check production custom domain
+        run: curl --fail --silent --show-error --max-time 20 "https://${STEP18_PRODUCTION_HOSTNAME}/sign-in" > /dev/null

@@ -1,0 +1,12 @@
+BETTER_AUTH_SECRET=replace-with-a-fresh-random-secret-at-least-32-characters-long
+BETTER_AUTH_URL=
+# Replace with a locally generated JSON keyring. Keep prior key versions until all envelopes are rotated.
+SSO_ENCRYPTION_KEYRING={"activeKeyVersion":"k1","keys":{"k1":"replace-with-64-hex-characters"}}
+
+# JSON keyring for reviewed-order integrity tokens. Keep old keys until KEY_REPLAY_WINDOW has passed.
+ORDER_INTEGRITY_KEYRING={"activeKeyVersion":"v1","keys":{"v1":"replace-with-64-hex-characters-of-random-key-material"}}
+
+# Tool-selection evals (local only; never commit real values). STEP18_WORKER_URL comes from .env.cloudflare.
+# ANTHROPIC_API_KEY=
+# STEP18_EVAL_MCP_TOKEN=
+# STEP18_EVAL_MODEL=claude-sonnet-5-6
