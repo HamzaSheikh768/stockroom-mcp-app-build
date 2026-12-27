@@ -156,7 +156,7 @@ jobs:
       STEP18_SETTINGS_KV_ID: ${{ vars.STAGING_SETTINGS_KV_ID }}
       STEP18_HYPERDRIVE_ID: ${{ vars.STAGING_HYPERDRIVE_ID }}
       STEP18_ENTERPRISE_HYPERDRIVE_ID: ${{ vars.STAGING_ENTERPRISE_HYPERDRIVE_ID }}
-      STEP18_PRODUCTION_HOSTNAME: ${{ vars.PRODUCTION_HOSTNAME }}
+      STEP18_PRODUCTION_WORKER_URL: ${{ vars.PRODUCTION_WORKER_URL }}
       STEP18_PRODUCTION_AUTH_D1_ID: ${{ vars.PRODUCTION_AUTH_D1_ID }}
       STEP18_PRODUCTION_SETTINGS_KV_ID: ${{ vars.PRODUCTION_SETTINGS_KV_ID }}
       STEP18_PRODUCTION_HYPERDRIVE_ID: ${{ vars.PRODUCTION_HYPERDRIVE_ID }}
@@ -180,5 +180,5 @@ jobs:
           node ./node_modules/cf/bin/cf build --mode production
       - name: Deploy the production prebuilt output
         run: node scripts/deploy.ts --mode production --prebuilt
-      - name: Smoke check production custom domain
-        run: curl --fail --silent --show-error --max-time 20 "https://${STEP18_PRODUCTION_HOSTNAME}/sign-in" > /dev/null
+      - name: Smoke check production workers.dev origin
+        run: curl --fail --silent --show-error --max-time 20 "${STEP18_PRODUCTION_WORKER_URL%/}/sign-in" > /dev/null

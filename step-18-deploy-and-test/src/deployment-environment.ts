@@ -101,6 +101,18 @@ function publicHttpsOrigin(raw: string, name: string, mode: DeploymentMode): str
 	return url.href;
 }
 
+function productionWorkersDevOrigin(raw: string, workerName: string): string {
+	const origin = publicHttpsOrigin(raw, "STEP18_PRODUCTION_WORKER_URL", "production");
+	const url = new URL(origin);
+	const labels = url.hostname.split(".");
+	const subdomain = labels[1];
+	if (labels.length !== 4 || labels[0] !== workerName || labels[2] !== "workers" || labels[3] !== "dev" ||
+		!subdomain || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u.test(subdomain)) {
+		throw new Error(`STEP18_PRODUCTION_WORKER_URL must be the production Worker's HTTPS workers.dev origin (https://${workerName}.<subdomain>.workers.dev/).`);
+	}
+	return origin;
+}
+
 function localEnvironment(mode: "development" | "test"): DeploymentEnvironment {
 	const workerName = `learn-mcp-step-18-${mode === "test" ? "test" : "dev"}`;
 	const names = environmentNames(workerName);
@@ -182,7 +194,10 @@ function assertProductionDoesNotReuseStaging(variables: EnvironmentVariables, pr
 function productionEnvironment(variables: EnvironmentVariables): DeploymentEnvironment {
 	const workerName = "learn-mcp-step-18-production";
 	const names = environmentNames(workerName);
-	const hostname = dnsHostname(required(variables, "STEP18_PRODUCTION_HOSTNAME", "production"), "STEP18_PRODUCTION_HOSTNAME");
+	// Why: Production was approved to use its workers.dev origin because the
+	// Cloudflare account has no custom-domain zone (plan revision 2026-12-27).
+	// Does: Requires the exact production Worker's workers.dev HTTPS origin.
+	const origin = productionWorkersDevOrigin(required(variables, "STEP18_PRODUCTION_WORKER_URL", "production"), workerName);
 	const hyperdriveId = requiredHex32(variables, "STEP18_PRODUCTION_HYPERDRIVE_ID", "production");
 	const enterpriseHyperdriveId = optionalHex32(variables, "STEP18_PRODUCTION_ENTERPRISE_HYPERDRIVE_ID", "production");
 	if (enterpriseHyperdriveId && enterpriseHyperdriveId.toLowerCase() === hyperdriveId.toLowerCase()) {
@@ -191,8 +206,8 @@ function productionEnvironment(variables: EnvironmentVariables): DeploymentEnvir
 	const production: DeploymentEnvironment = {
 		mode: "production",
 		workerName,
-		origin: `https://${hostname}/`,
-		customDomains: [hostname],
+		origin,
+		customDomains: [],
 		authDatabase: { name: names.authDatabase.name, id: requiredUuid(variables, "STEP18_PRODUCTION_AUTH_D1_ID", "production") },
 		settingsKv: { name: names.settingsKv.name, id: requiredHex32(variables, "STEP18_PRODUCTION_SETTINGS_KV_ID", "production") },
 		hyperdrive: { name: names.hyperdrive.name, id: hyperdriveId },

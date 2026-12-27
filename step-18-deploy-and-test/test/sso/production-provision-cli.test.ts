@@ -18,7 +18,7 @@ import { enterpriseProviderId, googleOidcClientConfig, googleOidcEndpoints, prod
 import { inspectSsoProvisionTarget } from "../../scripts/sso-provision";
 
 const productionAuthDatabase = productionAuthDatabaseFor({
-  STEP18_PRODUCTION_HOSTNAME: "mcp.operator.example.test",
+  STEP18_PRODUCTION_WORKER_URL: "https://learn-mcp-step-18-production.operator.workers.dev/",
   STEP18_CLOUDFLARE_ACCOUNT_ID: "0123456789abcdef0123456789abcdef",
   STEP18_PRODUCTION_AUTH_D1_ID: "11111111-1111-4111-8111-111111111111",
   STEP18_PRODUCTION_SETTINGS_KV_ID: "0123456789abcdef0123456789abcdef",

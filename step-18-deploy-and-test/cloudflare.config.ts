@@ -45,14 +45,14 @@ export default defineConfig(({ mode }) => {
 				"global_fetch_strictly_public",
 			],
 			entrypoint: "src/index.ts",
-			// Why: Production attaches its custom hostname when the Worker deploys;
-			// local development and staging keep their existing routes.
-			// Kyun: Production apna custom hostname Worker deploy par attach karta hai;
-			// local development aur staging apne existing routes rakhte hain.
-			// Does: Declares worker.domains only for the environment with a custom domain.
-			// Kya karta hai: Sirf custom domain wale environment ke liye worker.domains declare karta hai.
-			// If removed: cf deploy would not attach the production custom domain.
-			// Agar hata dein: cf deploy production custom domain attach nahi karega.
+			// Why: Production was approved to run on its workers.dev origin because
+			// the account has no custom-domain zone (plan revision 2026-12-27).
+			// Kyun: Production ko uske workers.dev origin par chalane ki approval mili
+			// kyunke account mein custom-domain zone nahi (plan revision 2026-12-27).
+			// Does: Declares worker.domains only when an environment supplies custom domains.
+			// Kya karta hai: Sirf tab worker.domains declare karta hai jab environment custom domains de.
+			// If removed: A future approved custom domain would not be attached by cf deploy.
+			// Agar hata dein: Mustaqbil ka approved custom domain cf deploy attach nahi karega.
 			...(deployment.customDomains.length ? { domains: [...deployment.customDomains] } : {}),
 			triggers: [
 				triggers.queue({ name: queues.orderImports, maxBatchSize: 2, maxBatchTimeout: 5, maxRetries: 3, deadLetterQueue: queues.orderImportsDlq }),

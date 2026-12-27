@@ -15,7 +15,7 @@ const stagingVariables: EnvironmentVariables = {
 
 const productionVariables: EnvironmentVariables = {
   ...stagingVariables,
-  STEP18_PRODUCTION_HOSTNAME: "mcp.stockroom.example",
+  STEP18_PRODUCTION_WORKER_URL: "https://learn-mcp-step-18-production.example.workers.dev/",
   STEP18_PRODUCTION_AUTH_D1_ID: "22222222-2222-4222-8222-222222222222",
   STEP18_PRODUCTION_SETTINGS_KV_ID: "cccccccccccccccccccccccccccccccc",
   STEP18_PRODUCTION_HYPERDRIVE_ID: "dddddddddddddddddddddddddddddddd",
@@ -38,8 +38,8 @@ describe("deployment environment descriptor", () => {
     expect(staging.origin).toBe("https://learn-mcp-step-18.example.workers.dev/");
     expect(staging.customDomains).toEqual([]);
     expect(production.workerName).toBe("learn-mcp-step-18-production");
-    expect(production.origin).toBe("https://mcp.stockroom.example/");
-    expect(production.customDomains).toEqual(["mcp.stockroom.example"]);
+    expect(production.origin).toBe("https://learn-mcp-step-18-production.example.workers.dev/");
+    expect(production.customDomains).toEqual([]);
     expect(production.authDatabase.name).toBe("learn-mcp-step-18-production-auth");
     expect(production.hyperdrive.name).toBe("learn-mcp-step-18-production");
     expect(production.queues.orderImports).toBe("learn-mcp-step-18-production-order-imports");
@@ -50,10 +50,12 @@ describe("deployment environment descriptor", () => {
 
   it("fails closed when an environment setting is missing or malformed", () => {
     expect(() => resolveDeploymentEnvironment("unknown", {})).toThrow("Unknown Cloudflare mode");
-    const { STEP18_PRODUCTION_HOSTNAME: _hostname, ...withoutHostname } = productionVariables;
-    expect(() => resolveDeploymentEnvironment("production", withoutHostname)).toThrow("STEP18_PRODUCTION_HOSTNAME");
-    expect(() => resolveDeploymentEnvironment("production", { ...productionVariables, STEP18_PRODUCTION_HOSTNAME: "https://mcp.stockroom.example" }))
-      .toThrow("STEP18_PRODUCTION_HOSTNAME");
+    const { STEP18_PRODUCTION_WORKER_URL: _workerUrl, ...withoutWorkerUrl } = productionVariables;
+    expect(() => resolveDeploymentEnvironment("production", withoutWorkerUrl)).toThrow("STEP18_PRODUCTION_WORKER_URL");
+    expect(() => resolveDeploymentEnvironment("production", { ...productionVariables, STEP18_PRODUCTION_WORKER_URL: "https://mcp.stockroom.example/" }))
+      .toThrow("STEP18_PRODUCTION_WORKER_URL");
+    expect(() => resolveDeploymentEnvironment("production", { ...productionVariables, STEP18_PRODUCTION_WORKER_URL: "https://learn-mcp-step-18.other.workers.dev/" }))
+      .toThrow("STEP18_PRODUCTION_WORKER_URL");
     expect(() => resolveDeploymentEnvironment("production", { ...productionVariables, STEP18_PRODUCTION_AUTH_D1_ID: "not-a-uuid" }))
       .toThrow("STEP18_PRODUCTION_AUTH_D1_ID");
     expect(() => resolveDeploymentEnvironment("production", { ...productionVariables, STEP18_PRODUCTION_HYPERDRIVE_ID: "short" }))
