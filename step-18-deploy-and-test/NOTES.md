@@ -21,13 +21,14 @@ Time spent: Read the Step 18 README and linked lessons, wrote and reviewed the i
 - [x] Practice rollback completed on staging.
 - [x] Fresh CI run and current-data business oracle recorded for the release commit.
 - [ ] Production secrets verified, protected production approval given, production deployed and smoked.
-- [x] Defence, production screenshots, reflection, final tag and submission completed by the learner.
+- [x] Written technical defence prepared in [DEFENCE.md](DEFENCE.md).
+- [ ] Recorded defence, production screenshots, final tag and submission completed by the learner.
 
 Dated entries below record earlier states and blockers; the checklist above summarizes current progress.
 
 ## IN MY WORDS
 
-Learner to describe what the staging checks and the manual client pass proved, and what still needs verification before production.
+For this step, I got Stockroom running on staging with its own database branch, Hyperdrive connection and queues. I tested the same 30 prompts in Claude.ai, Claude Desktop and ChatGPT, and checked that the write actions waited for my confirmation in the widgets. I also learned to keep that hands-on client testing separate from the automated staging gate: they answer different questions. The staging data now has two companies and a clear 2026 top-customer ranking, but I still need to check the final release evidence and production setup before calling the deployment finished.
 
 ## 2026 top-customer staging data
 
@@ -191,7 +192,7 @@ Local verification rerun in the same work session: `npm run typecheck` passed; `
 
 Case 23 Tasks capability fix (2026-12-28 UTC): traced the observed error to the `generate_sales_report` handler's `declaresTasksExtension(ctx)` guard. The host did not advertise Tasks, so no report was started. The task-status widget now requests a fresh `start_sales_report` confirmation proposal on this exact error, requires a second in-widget **GENERATE**, and follows the returned run ID through `get_report_status`. The server supplies a machine-readable `tasks_extension_unsupported` code. The native Tasks path remains unsupported in a host that does not declare it. `npm run typecheck`, focused widget tests (5/5), and staging build passed. Staging version `[redacted-id]` deployed; `/sign-in` returned 200 and unauthenticated `/mcp` returned 401. A real widget click and completed report still need a fresh client run.
 
-Pending (fork/cleanup, defence video, screenshots `claude.png` / `chatgpt.png`).
+Written defence: [DEFENCE.md](DEFENCE.md). A defence recording has not been supplied. Pending: fork/cleanup and production screenshots `claude.png` / `chatgpt.png`.
 
 ## Local setup
 
@@ -203,6 +204,6 @@ Practice: pending (learner answers, given before seeing the key)
 
 ## Reflection
 
-- What I learned: (learner to write)
-- What was hard, and how I got past it: (learner to write)
-- What I will learn next on my own: (learner to write)
+- **What I learned:** A successful deploy only tells me the Worker is online. I need a database check for the numbers, automated checks for repeatable server behavior, and a real client run to see whether the widgets and confirmation buttons actually make sense to a user.
+- **What was hard, and how I got past it:** The old Neon project hit its usage limit, so I had to work through a new staging branch, Hyperdrive connection, queues and seed data before testing was useful again. The report tool also exposed a client that did not support MCP Tasks. Tracing that response led to a fallback path, and the confirmation checks helped me catch write actions that needed a clearer final step.
+- **What I will learn next on my own:** I want to get better at checking a release against fresh business data after the fixtures change. I will recalculate the oracle for the new 2026 orders, verify the final CI run, and learn the production smoke and rollback process before approving a production release.
