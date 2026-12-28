@@ -123,10 +123,10 @@
   {
     "id": "cust-01",
     "persona": "sales staff",
-    "prompt": "Find the customer whose email is alice@example.test.",
+    "prompt": "Find the customer whose email is buyer-1@example.test.",
     "expectedTool": "list_customers",
     "expectedArgs": {
-      "search": "alice@example.test"
+      "search": "buyer-1@example.test"
     },
     "expectedWidget": "ui://stockroom/tool-panel/list_customers-confirm-v1.html",
     "connectorSafe": true
@@ -211,6 +211,7 @@
     "prompt": "What does our policy say about product returns?",
     "expectedTool": "search_sales_policy",
     "expectedArgs": {
+      "language": "en",
       "query": "product returns"
     },
     "expectedWidget": null,
@@ -222,6 +223,7 @@
     "prompt": "Find a product for a customer who needs a barcode scanner under $200.",
     "expectedTool": "find_products",
     "expectedArgs": {
+      "language": "en",
       "query": "barcode scanner under $200"
     },
     "expectedWidget": "ui://stockroom/tool-panel/find_products-confirm-v1.html",

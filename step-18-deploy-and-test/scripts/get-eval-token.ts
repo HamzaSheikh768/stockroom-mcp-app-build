@@ -41,6 +41,7 @@ function registerEvalClient(options: {
   databaseId: string;
   resourceUrl: string;
   environment: string;
+  environmentVariables: Record<string, string>;
 }): void {
   const sql = [
     `INSERT OR IGNORE INTO oauthClient (
@@ -60,10 +61,14 @@ function registerEvalClient(options: {
      FROM oauthResource WHERE identifier = ${sqlQuote(options.resourceUrl)}`,
   ].join(";\n");
   const cf = resolve(root, "node_modules/cf/bin/cf");
-  const result = spawnSync(process.execPath, [cf, "d1", "query", options.databaseId, "--sql", sql], {
+  // Why: `cf d1 query --mode` loads the Worker config, which needs the STEP18_* deployment variables.
+  const step18Environment = Object.fromEntries(
+    Object.entries(options.environmentVariables).filter(([key]) => key.startsWith("STEP18_") || key.startsWith("CLOUDFLARE_")),
+  );
+  const result = spawnSync(process.execPath, [cf, "d1", "query", options.databaseId, "--mode", options.environment, "--sql", sql], {
     cwd: root,
     encoding: "utf8",
-    env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: options.accountId },
+    env: { ...process.env, ...step18Environment, CLOUDFLARE_ACCOUNT_ID: options.accountId },
   });
   if (result.error) throw result.error;
   if (result.status !== 0) {
@@ -162,6 +167,7 @@ async function verifyToken(resourceUrl: string, token: string): Promise<boolean>
 async function main(): Promise<void> {
   const { values } = parseArgs({ options: {
     environment: { type: "string", default: "staging" },
+    "no-browser": { type: "boolean", default: false },
   } });
   if (values.environment !== "staging" && values.environment !== "production") {
     throw new Error("Pass --environment staging or --environment production.");
@@ -178,7 +184,7 @@ async function main(): Promise<void> {
   const databaseId = deployment.authDatabase.id;
 
   console.info(`Registering the local eval OAuth client in ${environment} D1...`);
-  registerEvalClient({ accountId, databaseId, resourceUrl, environment });
+  registerEvalClient({ accountId, databaseId, resourceUrl, environment, environmentVariables: cloudflare });
 
   let health: Response;
   try {
@@ -214,7 +220,7 @@ async function main(): Promise<void> {
   console.info(authorize.href);
   console.info("");
   console.info("Sign in (or create a test account), choose the test company, and approve access.");
-  openBrowser(authorize.href);
+  if (!values["no-browser"]) openBrowser(authorize.href);
 
   const code = await waitForCallback();
   const tokenResponse = await fetch(new URL("/api/auth/oauth2/token", origin), {

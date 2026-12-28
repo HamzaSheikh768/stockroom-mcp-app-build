@@ -1,5 +1,5 @@
 import { createHash, createHmac } from "node:crypto";
-import { acceptedContent, createRequestStateCodec, inputRequired, type McpServer } from "@modelcontextprotocol/server";
+import { acceptedContent, createRequestStateCodec, type McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { hashBusinessArgs } from "./destructive-confirmation.ts";
 import type { Embedder } from "./embeddings.ts";
@@ -19,15 +19,6 @@ export function policyApprovalArgsHash(args: Record<string, unknown>): string {
   return hashBusinessArgs(proposal);
 }
 
-function supportsForm(envelope: unknown): boolean {
-  if (!envelope || typeof envelope !== "object") return false;
-  const capabilities = (envelope as Record<string, unknown>)["io.modelcontextprotocol/clientCapabilities"];
-  return Boolean(capabilities && typeof capabilities === "object" && "elicitation" in capabilities &&
-    (capabilities as { elicitation?: unknown }).elicitation &&
-    typeof (capabilities as { elicitation?: unknown }).elicitation === "object" &&
-    ("form" in ((capabilities as { elicitation: object }).elicitation) ||
-      Object.keys((capabilities as { elicitation: object }).elicitation).length === 0));
-}
 const inputSchema = z.strictObject({
   documentId: z.string().regex(/^[a-z0-9-]{1,64}$/),
   title: z.string().trim().min(1).max(120),
@@ -128,18 +119,9 @@ export function registerPolicyWriteTool(
         return error("database_unavailable", "Could not check the current document revision. Try again.");
       }
       const message = `${revision ? "Replace" : "Publish"} policy ${input.documentId} (${rules.length} rules, current revision ${revision}) for all company members? Type PUBLISH to confirm.`;
-      if (supportsForm(ctx.mcpReq.envelope)) {
-        return inputRequired({
-          requestState: await codec.mint({ tool: toolName, fingerprint, revision, channel: "form" }, ctx),
-          inputRequests: {
-            publish: inputRequired.elicit({
-              message,
-              requestedSchema: z.object({ confirmation: z.string().min(1).max(32).describe("Type PUBLISH to confirm publication.") }),
-            }),
-          },
-        });
-      }
-      // Clients without form elicitation use a portable two-call confirmation.
+      // This tool has a policy widget with its own PUBLISH field and final button.
+      // Keep its proposal in the widget even when the host supports form elicitation.
+      // Use the portable two-call confirmation in every client.
       const confirmationToken = await codec.mint({ tool: toolName, fingerprint, revision, channel: "plain" }, ctx);
       return {
         content: [{ type: "text", text: `${message} After the user approves, repeat the same input with confirmationToken and confirmation: PUBLISH.` }],

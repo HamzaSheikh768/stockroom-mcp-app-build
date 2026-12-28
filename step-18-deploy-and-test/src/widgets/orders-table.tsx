@@ -90,7 +90,7 @@ function OrdersTable() {
           <input id="productId" type="text" value={filters.productId} onChange={(e) => setFilters({ ...filters, productId: e.target.value })} placeholder="optional" />
         </div>
         <div>
-          <button className="primary" onClick={() => load({ reset: true })} disabled={!connected || busy}>Apply</button>
+          <button className="primary" onClick={() => load({ reset: true })} disabled={!connected || busy}>Confirm and apply</button>
         </div>
       </div>
 
@@ -133,7 +133,7 @@ function OrdersTable() {
       <div className="row space-between">
         <span className="muted">Page {data?.page ?? 1}{data?.nextCursor ? " · more available" : " · end of results"}</span>
         <div className="row">
-          <button onClick={() => load({ reset: true })} disabled={!connected || busy}>Refresh</button>
+          <button onClick={() => load({ reset: true })} disabled={!connected || busy}>Confirm and refresh</button>
           <button onClick={() => load({ cursor: data?.nextCursor ?? undefined })} disabled={!connected || busy || !data?.nextCursor}>Next page</button>
         </div>
       </div>

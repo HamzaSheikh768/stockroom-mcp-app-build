@@ -40,9 +40,9 @@ The 15 tool views the client UI should show are listed in `src/tool-ui-config.ts
 
 | Run | Year | Observed result |
 | --- | --- | --- |
-| `b0322fc4-c6f1-44c4-a326-760120fc17f7` | 2024 | Published: 92,883.74 USD across 12 months, 14 products and 12 customers. |
+| `[redacted-id]` | 2024 | Published: 92,883.74 USD across 12 months, 14 products and 12 customers. |
 
-The published run was started with idempotency key `3457c41a-2a36-49c4-83e7-42d19dcb6655`. The approval was sent from the connected client and the Workflow resumed and published the report.
+The published run was started with idempotency key `[redacted-id]`. The approval was sent from the connected client and the Workflow resumed and published the report.
 
 ## Local setup
 

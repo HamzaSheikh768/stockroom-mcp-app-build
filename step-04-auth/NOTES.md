@@ -23,7 +23,7 @@ The existing local setup and testing commands remain in the Step 04 README and p
 
 ## Deployment and client checks
 
-- Deployment: successful; latest Worker version `f8c0c27e-1bd1-4afd-8c05-9a0eb5017189`.
+- Deployment: successful; latest Worker version `[redacted-id]`.
 - Claude: connected and signed in; listed tools, created and listed notes, and fetched the full Mango stock note content with `get_note`.
 - ChatGPT: connected and signed in; listed notes and fetched the full Mango stock note content with `get_note`.
 - Selected company: `Hamza@123's company`; current role: `admin` (confirmed with `get_my_company`).

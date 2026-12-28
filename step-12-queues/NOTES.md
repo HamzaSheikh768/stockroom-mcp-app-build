@@ -36,9 +36,9 @@ The Worker configuration binds the main queue as producer and consumer. The cons
 
 | Check | Import ID | Observed result |
 | --- | --- | --- |
-| Four rows with one valid order and three invalid rows | `860285ef-7818-424a-b00d-de0b9cfc10af` | 1 done, 3 failed, 0 pending; the valid order total was 19.98 USD. |
-| Six rows with two valid orders and four invalid rows | `6400200a-0264-4ea3-9949-c2d643714829` | 2 done, 4 failed, 0 pending; failed rows were 3 through 6. |
-| Four valid rows using the newer customers and products | `b54024ad-f8af-4cee-b345-00db2a762cbe` | 4 done, 0 failed, 0 pending; verified with the connected status tool. |
+| Four rows with one valid order and three invalid rows | `[redacted-id]` | 1 done, 3 failed, 0 pending; the valid order total was 19.98 USD. |
+| Six rows with two valid orders and four invalid rows | `[redacted-id]` | 2 done, 4 failed, 0 pending; failed rows were 3 through 6. |
+| Four valid rows using the newer customers and products | `[redacted-id]` | 4 done, 0 failed, 0 pending; verified with the connected status tool. |
 
 For the six-row import, row 3 had quantity `0`, row 4 used a missing customer, row 5 used a missing product, and row 6 had `not-a-date`. The connected `get_import_status` result confirmed `finished: true` and gave a separate failure reason for each row.
 
@@ -63,7 +63,7 @@ Keep `.dev.vars` and `.env.*` files out of Git. A first `npm test` run passed 49
 - The Step 12 Worker was deployed and connected as StockroomMCP-12. The connected tool inventory showed 29 tools.
 - A CSV with one valid and three invalid rows finished; status showed row-level reasons and one order at 19.98 USD. Reusing the same idempotency key returned the same import ID.
 - Created two realistic sample customers and four products. A later six-row import finished with two valid and four failed rows. The failed reasons matched the four deliberately invalid values.
-- An all-valid four-row CSV was supplied for Claude and ChatGPT. The connected status tool verified import `b54024ad-f8af-4cee-b345-00db2a762cbe` finished with 4 done, 0 failed and 0 pending.
+- An all-valid four-row CSV was supplied for Claude and ChatGPT. The connected status tool verified import `[redacted-id]` finished with 4 done, 0 failed and 0 pending.
 - Added screenshots from Claude and ChatGPT as `claude.png` and `chatgpt.png` at the top of this step folder, with the originals in `evidence/`. The learner reported that `npm run typecheck` passed.
 - The work-checker rule scan showed zero stack and tenancy-rule exceptions after the output-only `userId` schema was made strict.
 - The first `npm test` run had 49 passes and one 30-second timeout in the cross-company Durable Object isolation test. The test passed when run alone but took about 21 seconds on its first Durable Object write, so only its timeout was increased to 60 seconds.

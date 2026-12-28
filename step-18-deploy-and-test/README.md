@@ -48,7 +48,7 @@ A server that works on your laptop isn't done. This step covers what it takes to
 
 - Set up separate dev, staging and production modes with the Cloudflare CLI
 - Manage secrets and configuration safely
-- Run the step 17 tests and automated evals in a CI/CD pipeline that gates every deploy
+- Run the step 17 tests and a free deterministic staging MCP gate in CI
 - Release safely with versions, gradual rollout and rollbacks
 - Run a manual test plan in claude.ai, Claude Desktop and ChatGPT
 - Watch production with the logs and traces from step 17 after each release
@@ -105,7 +105,7 @@ Implement the modes in cloudflare.config.ts (a switch on mode) and add npm scrip
 **4. Add CI/CD.**
 
 ```text
-Extend the CI workflow from step 17 so every push runs the tests, merges to main deploy to staging, and a manual approval deploys to production. Before that approval, run the step 17 automated eval script against staging (with the Anthropic API key as a CI secret) and block the release if the pass rate drops.
+Extend the CI workflow from step 17 so every push runs the tests, merges to main deploy to staging, and a manual approval deploys to production. Before that approval, run a deterministic MCP check against staging with a staging test-user token stored as a CI secret: verify the tool and widget declarations, the 30-case metadata, and direct read-only tool calls. Block the release on any failure. Then record all 30 natural-language cases by hand in claude.ai, Claude Desktop and ChatGPT, including tool choice, arguments and widget result. Do not call the manual run an automated eval.
 ```
 
 **5. Run the cross-client test plan.**
@@ -185,12 +185,12 @@ Create a release checklist covering versioning, changelog, gradual rollout, roll
 - **C.** Clients reconnect, because the token audience changed with the URL
 - **D.** The server must issue new tokens itself and push them to each connected client
 
-**9.** A staging deploy runs the eval set through the Claude API's MCP connector. The API key used is the team lead's personal admin key. What should the team use instead? *Choose one.*
+**9.** A staging CI job makes read-only MCP checks. It uses the team lead's personal admin access token. What should the team use instead? *Choose one.*
 
-- **A.** The lead's key, stored as an encrypted CI secret and rotated each month
-- **B.** A shared team admin key, kept in the company's password manager vault
-- **C.** A key in a git-ignored `.env` file, which the CI job reads at build time
-- **D.** A key scoped to the eval workspace, stored as a CI secret and rotated
+- **A.** The lead's token, stored as an encrypted CI secret and rotated each month
+- **B.** A shared team admin token, kept in the company's password manager vault
+- **C.** A token in a git-ignored `.env` file, which the CI job reads at build time
+- **D.** A staging test-user token with read scope, stored as a CI secret and rotated
 
 **10.** A team's release checklist for deploying and testing the server should be used the same way by every developer in Claude Code, and updated through review. Where should it live? *Choose one.*
 
@@ -255,7 +255,7 @@ Create a release checklist covering versioning, changelog, gradual rollout, roll
 
 **8. C.** A token's audience names the server's URL, so a new resource needs new tokens. (A) skips the audience check, (B) weakens it permanently, and (D) isn't how tokens are issued: clients get them by signing in. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [18.6 Is this token real, and is it for this connector?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-token-made-for-one-door/)
 
-**9. D.** Use a key with the least scope, kept as a CI secret and rotated. (A) still uses a personal admin key, (B) shares an admin key and keeps it outside CI, and (C) can't reach CI, since the file is never committed, and leaves the key on laptops. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.8 How do you put a connector online safely?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/)
+**9. D.** Use a staging test-user token with only the scope the read-only checks need, keep it as a CI secret and rotate it. (A) still uses a personal admin token, (B) shares an admin token, and (C) cannot reach CI because the file is never committed. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.8 How do you put a connector online safely?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/)
 
 **10. A.** A project skill travels with the repo and changes through review. (B) drifts between laptops, (C) changes without review and sits outside the repo, and (D) shows the list at every session start instead of when a release is under way. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.5 What a plugin bundles](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/what-a-plugin-bundles/)
 
@@ -281,6 +281,7 @@ Submit through your **fork**, following [SUBMITTING.md](../SUBMITTING.md). ⛔ D
 - [ ] The server is deployed to your own Cloudflare account and the `/mcp` URL works
 - [ ] Tenant isolation: the cross-tenant suite passes against staging before each production release, and no tenant data or settings are shared between environments
 - [ ] `VERIFICATION.md` is updated for the commit you released, with the oracle comparison and the browser check rerun on staging ([Agentic Application Verification](../docs/agentic-app-verification.md))
+- [ ] The deterministic staging MCP gate passed in CI, and all 30 manual cases have first and final results in claude.ai, Claude Desktop and ChatGPT ([eval evidence](evals/README.md))
 - [ ] It works in claude.ai or Claude Desktop
 - [ ] It works in ChatGPT (custom MCP server)
 - [ ] Project defence recorded (up to five minutes: it works, one tool end to end, one tenant-isolation decision, one change you made; see [SUBMITTING.md](../SUBMITTING.md#10-defend-your-project)) and its link added to this step's NOTES.md

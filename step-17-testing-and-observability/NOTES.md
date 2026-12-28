@@ -43,7 +43,7 @@ Step 17 adds checks at several points in Stockroom. The architecture script catc
 
 - The first copied configuration pointed to Step 16's Hyperdrive and Neon resources. Step 17 was moved to its own Neon branch and Hyperdrive configuration with caching disabled. The test company was seeded and the staging read tools returned its data.
 - The `create_customer` confirmation panel hid the required confirmation word input when the tool also had form fields. The shared tool panel now renders the confirmation input alongside fields for non-policy confirmation tools. The rebuilt staging widget exposed the input, and the learner reported a successful customer creation on retest.
-- Worker version `691d8cbe-2080-46bb-bd6d-942eb8dcef0d` deployed with its queues, workflow, and five-minute scheduled trigger. An earlier attempt had hit the account's cron limit. The latest deployment output confirmed the trigger.
+- Worker version `[redacted-id]` deployed with its queues, workflow, and five-minute scheduled trigger. An earlier attempt had hit the account's cron limit. The latest deployment output confirmed the trigger.
 - Live tail captured `get_sales_summary` at 1,558 ms and `get_company_settings` at 1,844 ms. Both returned `ok`. The sales trace recorded 27 spans and zero trace errors. [Deployment telemetry](OBSERVABILITY.md#staging-telemetry-check)
 
 ## Tests

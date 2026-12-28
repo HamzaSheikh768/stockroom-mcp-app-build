@@ -141,7 +141,8 @@ function ToolPanel({ name }: { name: ToolUiName }) {
       const next = await callTool<ToolResult>(name, args);
       setResult(next);
       const nextStatus = (next.structuredContent as { status?: string } | undefined)?.status;
-      setMessage(nextStatus === "confirmation_required" ? `Review the server proposal, then type ${requiredWord || "the requested word"} below to confirm.` : "Done. The server response is shown below.");
+      const nextProposal = next.structuredContent as { confirmationWord?: string } | undefined;
+      setMessage(nextStatus === "confirmation_required" ? `Review the server proposal, then type ${nextProposal?.confirmationWord || "the requested word"} below to confirm.` : "Done. The server response is shown below.");
       setApproved(false);
       setConfirmationWord("");
     } catch (cause) {
@@ -153,7 +154,7 @@ function ToolPanel({ name }: { name: ToolUiName }) {
     }
   }
 
-  const buttonLabel = config.mode === "output" ? "Refresh" : config.mode === "confirm" ? "Confirm and continue" : "Run tool";
+  const buttonLabel = config.mode === "output" ? "Confirm and refresh" : config.mode === "confirm" ? "Confirm and continue" : "Confirm and run tool";
   const confirmationInput = awaitingConfirmation
     ? <label className="field">Type {requiredWord || "the requested confirmation word"} to confirm<input value={confirmationWord} onChange={(event) => setConfirmationWord(event.target.value)} autoComplete="off" /></label>
     : null;
@@ -183,7 +184,7 @@ function ToolPanel({ name }: { name: ToolUiName }) {
     </section> : <section className="card stack"><div className="row space-between"><div><h2>{config.mode === "confirm" ? "Confirm this action" : "Company scoped"}</h2><p className="muted">The server uses the company in your signed-in connection.</p></div></div>
       {confirmationInput}
       {config.mode === "confirm" ? <label className="tool-confirm"><input type="checkbox" checked={approved} onChange={(event) => setApproved(event.target.checked)} /> I reviewed this action and explicitly want to continue.</label> : null}
-      <div><button className="primary" onClick={run} disabled={!connected || busy || (config.mode === "confirm" && !approved) || (wordApprovalPending && !wordApprovalReady)}>{busy ? "Working…" : awaitingConfirmation ? "Confirm action" : config.mode === "confirm" ? buttonLabel : "Refresh"}</button></div>
+      <div><button className="primary" onClick={run} disabled={!connected || busy || (config.mode === "confirm" && !approved) || (wordApprovalPending && !wordApprovalReady)}>{busy ? "Working…" : awaitingConfirmation ? "Confirm action" : buttonLabel}</button></div>
     </section>}
     <section className="card stack" aria-label="Tool response"><div className="row space-between"><h2 className="section-title"><span className="section-title-icon"><WidgetIcon name="chart" size={17} /></span>Response</h2>{result?.isError ? <span className="pill">Needs attention</span> : result ? <span className="pill">Latest result</span> : null}</div>
       {callError ? <div className="error" role="alert">{callError}</div> : null}

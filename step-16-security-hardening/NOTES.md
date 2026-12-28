@@ -17,7 +17,7 @@ Time spent: Reviewed the threat model, implemented and deployed the confirmation
 
 - [x] Test customer and product created and verified.
 - [x] Populated draft confirmation widget shown in Claude; wrong word left the confirm button disabled.
-- [x] Latest Worker deployment succeeded (version `1e4d6f08-fe8e-4ef2-bdd1-a07be59cbfa2`).
+- [x] Latest Worker deployment succeeded (version `[redacted-id]`).
 - [x] Cross-company read searches for the first company's test customer and product returned zero rows in the second company.
 - [x] Focused destructive confirmation tests passed (7/7).
 - [x] Focused insufficient-scope test passed (1 passed, 25 skipped).
@@ -44,7 +44,7 @@ The server now requires a sealed confirmation for draft clearing. The learner re
 
 ## Deployed fixes
 
-- Worker version `1e4d6f08-fe8e-4ef2-bdd1-a07be59cbfa2` deployed successfully.
+- Worker version `[redacted-id]` deployed successfully.
 - Learner reports deploying the later company-wide rate-limit build and passing its live aggregate caps: 1,200 requests, 200 writes and 100 costly operations per rolling minute per company. Deployment version and test trace were not independently checked by the agent.
 - Live injection probe: created a disposable `.invalid` test customer with an instruction-like name; its result was marked untrusted and `list_orders` found 0 orders for it. This checks the server/tool path, not model behavior. Enterprise routing remains live-unverified because this connector has only one company membership; local enterprise-route tests passed.
 - Learner reports all available Stockroom 16 tools were run and their checks passed after reconnecting. A fresh `list_my_companies` call observed `Test Industry's company` selected. Individual tool results were not independently observed; see SECURITY.md for the evidence limit.

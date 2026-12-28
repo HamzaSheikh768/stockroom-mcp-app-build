@@ -116,7 +116,7 @@ Add list_recent_events as the fallback, and tests that one company never receive
 
 ## Isolation and live checks
 
-- **Nova Tech's company (Claude):** created order `f9415737-7231-419c-a992-fe6b0414163b` and received event `evt_f9415737-7231-419c-a992-fe6b0414163b` (`order.created`, `orderId` matching the order) from `list_recent_events` after the wait. Database confirmed the row belongs to Nova Tech's company and is published.
+- **Nova Tech's company (Claude):** created order `[redacted-id]` and received event `evt_f9415737-7231-419c-a992-fe6b0414163b` (`order.created`, `orderId` matching the order) from `list_recent_events` after the wait. Database confirmed the row belongs to Nova Tech's company and is published.
 - **Event Retail's company (ChatGPT):** `list_recent_events` returned its own 4 events (3 `order.created` plus 1 `sales.threshold_reached`) and did not include Nova Tech's `evt_f9415737-7231-419c-a992-fe6b0414163b`.
 - **Reverse direction:** Nova Tech's `list_recent_events` returned no Event Retail events, including not returning `evt_b0215b9e-9819-47eb-8aab-9a12c6289636`.
 - **Threshold check:** lowered the company threshold and created an order; one `sales.threshold_reached` event appeared, and later orders in the same month did not repeat it for the same month and threshold.
@@ -156,7 +156,7 @@ Keep `.dev.vars` and `.env.*` files out of Git. Apply Neon migrations with `npm 
 
 - Fixed `create_order` failing with a database error: the connector role lacked `USAGE` on `sales.event_outbox_id_seq`, so added and applied `026_event_outbox_sequence_grant.sql`.
 - Made `list_recent_events` include `eventId`, name, timestamp and payload fields in its text output, with a test.
-- Changed every new event ID to start with `evt_` and took event currency from company settings, with tests; deployed version `4eed6379-ca5e-4af3-b8e4-7e88609f8432`.
+- Changed every new event ID to start with `evt_` and took event currency from company settings, with tests; deployed version `[redacted-id]`.
 - Ran `npm run test:auth`: 8 files, 69 tests passed, including 17 in `test/events.test.ts`.
 - Verified live in Claude (Nova Tech) and ChatGPT (Event Retail): order creation produced `evt_` events, the fallback showed IDs in text, and neither company saw the other's events.
 

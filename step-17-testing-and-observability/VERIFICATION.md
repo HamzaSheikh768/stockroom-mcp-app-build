@@ -1,6 +1,6 @@
 # Verification draft — Stockroom MCP server, Step 17
 
-The local evidence covers the Step 17 working tree based on Git `HEAD` `0d495aa`. Step 17 source files are untracked, so the base hash alone does not identify the tested implementation. Record the final commit after reviewing and committing the evidence. The deployed Worker version used for the telemetry check is recorded separately in [OBSERVABILITY.md](OBSERVABILITY.md#staging-telemetry-check).
+The local evidence covers the Step 17 working tree based on Git `HEAD` `[redacted-commit]`. Step 17 source files are untracked, so the base hash alone does not identify the tested implementation. Record the final commit after reviewing and committing the evidence. The deployed Worker version used for the telemetry check is recorded separately in [OBSERVABILITY.md](OBSERVABILITY.md#staging-telemetry-check).
 
 | Level | What ran | Result | Evidence |
 | --- | --- | --- | --- |

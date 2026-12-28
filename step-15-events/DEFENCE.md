@@ -18,7 +18,7 @@
 
 Show the deployed Worker doing the job in a real client.
 
-- In **Claude (Nova Tech)**, call `list_recent_events` and show `eventId: evt_f9415737-7231-419c-a992-fe6b0414163b`, `name: order.created`, and `orderId=f9415737-7231-419c-a992-fe6b0414163b`. This event was created when `create_order` saved order `f9415737…`.
+- In **Claude (Nova Tech)**, call `list_recent_events` and show `eventId: evt_f9415737-7231-419c-a992-fe6b0414163b`, `name: order.created`, and `orderId=[redacted-id]`. This event was created when `create_order` saved order `f9415737…`.
 - In **ChatGPT (Event Retail)**, call `list_recent_events` and show its own events (3 `order.created` + 1 `sales.threshold_reached`). Point out that Nova Tech's event is **not** there.
 - Say: Claude and ChatGPT do not declare full MCP Events delivery yet, so both use the plain fallback tool `list_recent_events`, which reads the same published outbox that an Events-capable client would receive by poll, push or webhook.
 

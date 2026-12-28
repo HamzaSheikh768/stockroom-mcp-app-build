@@ -48,8 +48,8 @@ Two deployed issues were found and fixed: migration `024_tasks.sql` had not been
 
 | Run | Company | Orders | Observed result |
 | --- | --- | --- | --- |
-| `6a6951d8-51ff-4e8c-8cae-79134aa20d03` | Stockroom Retail (Claude) | 48 | Published: 645.00 USD; Packing Tape 360.00, Mailer 189.00, Shelf Label 96.00; North Market 243.00, Maple Supply 135.00, Union Retail 267.00. Started with key `cross-company-test-001` through the fallback tools. |
-| `1baad2d4-5b83-4758-84a7-42f366913d37` | Stockroom Retail (Claude) | 48 | Left `awaiting_approval`, `approved_by` null, after ChatGPT (Sheikh's company) tried `get_report_status` and `approve_report` on it. Started with key `cross-company-test-002`. |
+| `[redacted-id]` | Stockroom Retail (Claude) | 48 | Published: 645.00 USD; Packing Tape 360.00, Mailer 189.00, Shelf Label 96.00; North Market 243.00, Maple Supply 135.00, Union Retail 267.00. Started with key `cross-company-test-001` through the fallback tools. |
+| `[redacted-id]` | Stockroom Retail (Claude) | 48 | Left `awaiting_approval`, `approved_by` null, after ChatGPT (Sheikh's company) tried `get_report_status` and `approve_report` on it. Started with key `cross-company-test-002`. |
 
 Deployed Worker checks run with temporary synthetic users and OAuth clients, removed afterwards:
 
@@ -87,7 +87,7 @@ Keep `.dev.vars` and `.env.*` files out of Git. Deploy with the step's `scripts/
 - Found and fixed the missing `024_tasks.sql` migration on the production Neon branch.
 - Found and fixed the task ledger staying `working` after completion, which allowed a late cancel to overwrite a completed task.
 - Ran deployed checks for the normal report, cross-company refusal, cancellation, late cancel and the large-report confirmation (decline and accept).
-- Claude started report `1baad2d4` in Stockroom Retail's company and kept it `awaiting_approval`; ChatGPT, in Sheikh's company, was refused both `get_report_status` and `approve_report` for it.
+- Claude started report `[redacted-commit]` in Stockroom Retail's company and kept it `awaiting_approval`; ChatGPT, in Sheikh's company, was refused both `get_report_status` and `approve_report` for it.
 
 ### 2026-12-21
 

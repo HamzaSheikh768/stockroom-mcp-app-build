@@ -94,7 +94,7 @@ function SalesChart() {
           <input id="end" type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
         <div>
-          <button className="primary" onClick={load} disabled={!connected || busy}>Load summary</button>
+          <button className="primary" onClick={load} disabled={!connected || busy}>Confirm and load summary</button>
         </div>
       </div>
 

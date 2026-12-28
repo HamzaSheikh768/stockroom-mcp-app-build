@@ -205,6 +205,43 @@ beforeAll(async () => {
   await applySsoMigrations(env.AUTH_DB);
 });
 
+it("starts one pollable report after GENERATE when the client does not declare Tasks", async () => {
+  const auth = await getAuth();
+  const origin = new URL(env.BETTER_AUTH_URL).origin;
+  const clientId = await addTestOAuthClient(env.AUTH_DB, "Taskless report fallback", mcpResource);
+  const user = await createUserInCompanies(auth, origin, [companyA]);
+  let runId: string | null = null;
+  try {
+    const token = await issueCompanyToken(auth, origin, user.cookie, companyA, clientId);
+    const args = { year: new Date().getUTCFullYear(), idempotencyKey: `taskless-${crypto.randomUUID()}` };
+    const options = { name: "generate_sales_report", capabilities: { tasks: false } };
+    const first = await callMcp(token, "tools/call", { name: "generate_sales_report", arguments: args }, options);
+    const proposal = readObject(readObject(first.result).structuredContent);
+    expect(proposal.status).toBe("confirmation_required");
+    expect(typeof proposal.confirmationToken).toBe("string");
+    const confirmed = await callMcp(token, "tools/call", {
+      name: "generate_sales_report",
+      arguments: { ...args, __approvalToken: proposal.confirmationToken, __approvalWord: "GENERATE" },
+    }, options);
+    expect(confirmed.error).toBeUndefined();
+    const result = readObject(confirmed.result);
+    expect(result.isError).not.toBe(true);
+    expect(result.resultType).not.toBe("task");
+    const report = readObject(result.structuredContent);
+    runId = String(report.runId);
+    expect(runId).toMatch(/^[0-9a-f-]{36}$/i);
+    const status = await callMcp(token, "tools/call", { name: "get_report_status", arguments: { runId } },
+      { name: "get_report_status", capabilities: { tasks: false } });
+    expect(readObject(readObject(status.result).structuredContent).runId).toBe(runId);
+  } finally {
+    if (runId) {
+      await terminateQuietly(runId);
+      await deleteReportRows(companyA, [runId]).catch(() => {});
+    }
+    await deleteUser(user.userId);
+  }
+}, 120_000);
+
 it("refuses a task ID from another company for get, update and cancel without changing that company's task", async () => {
   const auth = await getAuth();
   const origin = new URL(env.BETTER_AUTH_URL).origin;

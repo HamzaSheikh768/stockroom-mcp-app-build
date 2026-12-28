@@ -18,6 +18,15 @@ const CONFIRMATIONS: Record<string, { word: string; consequence: string }> = {
   start_sales_report: { word: "GENERATE", consequence: "start a potentially costly sales report" },
 };
 
+// These tools open MCP Apps that render the approval word and final button.
+// Return the portable two-call proposal even when the host offers form elicitation,
+// so approval stays inside the widget instead of being consumed by a host dialog.
+const WIDGET_CONFIRMATIONS = new Set([
+  "clear_draft", "bulk_import_orders", "create_order", "approve_report",
+  "update_company_settings", "invite_member", "create_customer", "create_product",
+  "generate_sales_report", "start_sales_report",
+]);
+
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
   if (value && typeof value === "object") {
@@ -121,7 +130,8 @@ export async function confirmDestructiveCall(
   const message = `This will ${policy.consequence}${detail ? ` (${detail})` : ""}. Type ${policy.word} to confirm.`;
   const payload = { nonce: crypto.randomUUID(), expiresAt: Date.now() + 300_000 };
   const capabilities = call.params._meta?.["io.modelcontextprotocol/clientCapabilities"] as { elicitation?: { form?: unknown } } | undefined;
-  if (capabilities?.elicitation && (Object.keys(capabilities.elicitation).length === 0 || "form" in capabilities.elicitation)) {
+  if (!WIDGET_CONFIRMATIONS.has(call.params.name) && capabilities?.elicitation &&
+      (Object.keys(capabilities.elicitation).length === 0 || "form" in capabilities.elicitation)) {
     return rpc(call.id, {
       resultType: "input_required",
       requestState: await codec.mint({ ...payload, channel: "form" }, context),

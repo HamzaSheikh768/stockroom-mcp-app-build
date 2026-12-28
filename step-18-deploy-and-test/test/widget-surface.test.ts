@@ -7,6 +7,22 @@ import { registerToolWidgets } from "../src/tool-widgets";
 import { toolUiConfigs, toolUiUri, type ToolUiName } from "../src/tool-ui-config";
 import { createOrderInputSchema, createProductInputSchema } from "../src/sales";
 import toolSelection from "../evals/tool-selection.json";
+import { needsPollingFallback, pollingProposal } from "../src/widgets/report-fallback";
+
+it("offers a separately confirmed polling proposal only for the unsupported Tasks response", () => {
+  const original = { tool: "generate_sales_report" as const, year: 2026, idempotencyKey: "report-case-23" };
+  const unsupported = { isError: true, content: [{ type: "text" as const, text: "This client does not declare the MCP Tasks extension. Use start_sales_report and get_report_status instead." }], structuredContent: { code: "tasks_extension_unsupported" } };
+  expect(needsPollingFallback(unsupported, original.tool)).toBe(true);
+  expect(needsPollingFallback({ isError: true, content: unsupported.content }, original.tool)).toBe(true);
+  expect(needsPollingFallback(unsupported, "start_sales_report")).toBe(false);
+  expect(needsPollingFallback({ isError: true, content: [{ type: "text", text: "Database unavailable." }] }, original.tool)).toBe(false);
+
+  const proposal = { status: "confirmation_required", confirmationToken: "new-token", reviewedReport: { ...original, tool: "start_sales_report" as const } };
+  expect(pollingProposal({ content: [], structuredContent: proposal }, original)).toEqual(proposal);
+  expect(pollingProposal({ content: [], structuredContent: { ...proposal, reviewedReport: { ...proposal.reviewedReport, idempotencyKey: "different" } } }, original)).toBeNull();
+  expect(pollingProposal({ content: [], structuredContent: { ...proposal, reviewedReport: { ...proposal.reviewedReport, year: 2025 } } }, original)).toBeNull();
+  expect(pollingProposal({ content: [], structuredContent: { ...proposal, confirmationToken: "" } }, original)).toBeNull();
+});
 
 it("lists and serves all four app widgets and the 17 tool-panel widgets as self-contained HTML", async () => {
   const server = new McpServer({ name: "widget-surface-test", version: "1.0.0" });
@@ -58,6 +74,15 @@ it("matches tool-panel forms to their tool input schemas and sends string prices
   const reviewedTotal = toolUiConfigs.create_order.fields.find(({ key }) => key === "reviewedTotal");
   expect(catalogPrice && "kind" in catalogPrice ? catalogPrice.kind : undefined).not.toBe("number");
   expect(reviewedTotal && "kind" in reviewedTotal ? reviewedTotal.kind : undefined).not.toBe("number");
+});
+
+it("requires in-widget approval before shared write-panel actions", () => {
+  const writePanels: ToolUiName[] = [
+    "update_company_settings", "invite_member", "clear_draft", "create_customer",
+    "create_product", "create_order", "bulk_import_orders", "approve_report",
+    "add_policy_document",
+  ];
+  for (const name of writePanels) expect(toolUiConfigs[name].mode, name).toBe("confirm");
 });
 
 it("keeps every expected eval widget aligned with the served resources and tool configs", async () => {

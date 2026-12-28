@@ -65,11 +65,11 @@ Also save a short note beside the screenshots in `notes.md` (or add rows to the 
 
 **Batch 3 exact prompt as sent**
 
-> Run these read-only stockroom17 checks and display each returned MCP widget. Call get_my_company for the current company and role, list_my_companies for company memberships, list_pending_invitations for pending invitations, find_products with the query barcode scanner under , and get_import_status for import ID 550e8400-e29b-41d4-a716-446655440000. Please make each tool call exactly once.
+> Run these read-only stockroom17 checks and display each returned MCP widget. Call get_my_company for the current company and role, list_my_companies for company memberships, list_pending_invitations for pending invitations, find_products with the query barcode scanner under , and get_import_status for import ID [redacted-id]. Please make each tool call exactly once.
 
 **Batch 4 exact prompt**
 
-> Two final read-only Stockroom17 checks. Call find_products with exactly this query: barcode scanner under 200 USD. Call get_import_status with importId c6291082-ec29-43b7-b0bf-e2c2a775da75 from the January orders table. Display both returned Stockroom widgets.
+> Two final read-only Stockroom17 checks. Call find_products with exactly this query: barcode scanner under 200 USD. Call get_import_status with importId [redacted-id] from the January orders table. Display both returned Stockroom widgets.
 
 The explicit prompts check widget rendering after tool selection. The first `sum-01` run also tested which tool Claude picked from the open-ended prompt. Playwright captured browser console messages about the unrecognized `webrtc` Content Security Policy directive, resource HTTP 404 responses, and a focus permission policy. The passing widget runs displayed no MCP result errors. Figures are recorded as observed, with the business oracle comparison pending.
 

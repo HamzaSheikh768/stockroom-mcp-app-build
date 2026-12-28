@@ -96,21 +96,23 @@ test("checks fallback approval, binds it to the exact proposal and company, and 
   expect(writePolicy).toHaveBeenCalledTimes(1);
 });
 
-test("elicits a form, binds its state to the user and proposal, and refuses a demoted admin", async () => {
+test("keeps PUBLISH in the policy widget when the host supports forms and refuses a demoted admin", async () => {
   const first = await call(draft, admin, { form: true });
-  expect(first.result?.resultType).toBe("input_required");
-  const requestState = first.result?.requestState;
-  expect(typeof requestState).toBe("string");
-  const approved = { requestState, inputResponses: { publish: { action: "accept", content: { confirmation: "PUBLISH" } } }, form: true };
+  expect(first.result?.resultType).toBe("complete");
+  expect(first.result?.structuredContent?.status).toBe("confirmation_required");
+  const confirmationToken = first.result?.structuredContent?.confirmationToken;
+  expect(typeof confirmationToken).toBe("string");
+  const approved = { ...draft, confirmationToken, confirmation: "PUBLISH" };
   expect((await call({ ...draft, confirmation: "PUBLISH" }, admin, { form: true })).result?.structuredContent?.code)
     .toBe("invalid_confirmation");
-  expect((await call(draft, { ...admin, orgId: "org-b" }, approved)).error).toBeTruthy();
-  const changed = await call({ ...draft, title: "Changed" }, admin, approved);
-  expect(changed.error ?? changed.result?.structuredContent?.code).toBeTruthy();
+  expect((await call(approved, { ...admin, orgId: "org-b" }, { form: true })).result?.structuredContent?.code)
+    .toBe("invalid_confirmation");
+  expect((await call({ ...approved, title: "Changed" }, admin, { form: true })).result?.structuredContent?.code)
+    .toBe("invalid_confirmation");
   isCurrentAdmin.mockResolvedValue(false);
-  expect((await call(draft, admin, approved)).result?.structuredContent?.code).toBe("admin_required");
+  expect((await call(approved, admin, { form: true })).result?.structuredContent?.code).toBe("admin_required");
   expect(writePolicy).not.toHaveBeenCalled();
   isCurrentAdmin.mockResolvedValue(true);
   vi.mocked(writePolicy).mockRejectedValue(new PolicyRevisionConflict());
-  expect((await call(draft, admin, approved)).result?.structuredContent?.code).toBe("revision_conflict");
+  expect((await call(approved, admin, { form: true })).result?.structuredContent?.code).toBe("revision_conflict");
 });

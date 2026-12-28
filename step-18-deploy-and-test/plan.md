@@ -1,4 +1,4 @@
-Status: **Approved by the learner in chat on 2026-12-26, revised and re-approved in chat on 2026-12-27 (production hostname revision: production uses its `workers.dev` origin), and implemented in code** (`cloudflare.config.ts`, environment-aware scripts, package scripts and CI workflow `.github/workflows/step-18-deploy.yml`). Every push runs the step-18 tests; a push to `main` builds once and deploys staging, runs the staging eval pass-rate gate (default 100%, optional `STEP18_EVAL_MIN_PASS_RATE` repository variable), then waits on the protected `production` environment for manual approval before building/deploying production. The learner reports that Cloudflare/Neon production resources, environment variables and secrets are provisioned in their account and environment files; the agent does not read those secret files and they must never be committed. Production deploy still needs the learner's explicit approval on the protected GitHub `production` environment.
+Status: **Approved by the learner in chat on 2026-12-26, revised and re-approved in chat on 2026-12-27 (production hostname revision: production uses its `workers.dev` origin), with the free staging gate approved later.** The environment and CI code is implemented. Every push runs the step-18 tests; a push to `main` builds once and deploys staging, then runs the deterministic staging MCP gate. The 30-case model and client pass is recorded manually in claude.ai, Claude Desktop and ChatGPT. The protected `production` environment still requires the learner's explicit approval. Cloudflare/Neon production resources, variables and secrets remain the learner's responsibility and must never be committed.
 
 ## 1. Goal
 
@@ -77,7 +77,7 @@ Details to implement when approved:
 Create new, non-shared resources:
 
 - Worker `learn-mcp-step-18-production` on its own `workers.dev` origin `https://learn-mcp-step-18-production.sheikhhamza.workers.dev/` (no custom domain; approved revision 2026-12-27). Set GitHub variable `PRODUCTION_WORKER_URL` to that origin.
-- D1 `learn-mcp-step-18-production-auth`; apply `migrations/0001_auth.sql`, `0002_sso_provider.sql`, `0003_tenant_database_registry.sql` and verify `d1_migrations`
+- D1 `l<misnamed-production-d1-name>`; apply `migrations/0001_auth.sql`, `0002_sso_provider.sql`, `0003_tenant_database_registry.sql` and verify `d1_migrations`
 - KV `learn-mcp-step-18-production-settings`
 - Neon branch `step-18-production`, created from a clean/sample baseline and never from real client production data; apply `db/migrations/001` through `026` and seed only required reference/system data
 - Hyperdrive `learn-mcp-step-18-production` pointing at the production Neon branch, with query caching disabled (created with the password entered by you in your own terminal)
@@ -109,7 +109,7 @@ Rules:
 
 - Set deployed Worker secrets with `npx cf workers secrets update <NAME>` in your own terminal, against the intended Worker; never paste secret values into chat, the repo or issue trackers.
 - Development values live in git-ignored `.dev.vars`; local files such as `.env.*` remain git-ignored.
-- Eval-only values (`ANTHROPIC_API_KEY`, `STEP18_EVAL_MCP_TOKEN`) are local/CI secrets, not Worker bindings. Generate a separate eval token for production only if production evals are explicitly approved; do not run write-side evals against production.
+- `STEP18_EVAL_MCP_TOKEN` is a staging-only test-user secret for direct read-only MCP checks, not a Worker binding. The gate uses no model API key or paid API. Do not run write-side probes against production.
 - GitHub Actions stores Cloudflare account/API token and eval credentials as GitHub environment secrets. Use a narrowly scoped Cloudflare API token and separate protected GitHub environments for staging and production; production requires a manual reviewer.
 - Rotate keys with a plan to keep previous keyring versions until old envelopes/tokens expire. Changing the production origin changes the OAuth/token audience, so clients must reconnect after the switch. Under the approved 2026-12-27 revision, production runs on its `workers.dev` origin.
 - All `.env*`, `.dev.vars*` (except examples), `hyperdrive.json` and local connection strings stay untracked.
@@ -119,7 +119,7 @@ Rules:
 Extend the step-17 GitHub Actions workflow:
 
 1. On pull requests / pushes: run typecheck, architecture check and tests in the Workers runtime.
-2. On merge to `main`: build once for staging with `cf build --mode staging`, deploy that same Build Output with `cf deploy --prebuilt --mode staging`, then run/record staging verification and the eval pass-rate gate (staging eval script with `ANTHROPIC_API_KEY` from GitHub secrets; fail the job and block production when the pass rate is below `STEP18_EVAL_MIN_PASS_RATE`, which defaults to 100%).
+2. On merge to `main`: build once for staging with `cf build --mode staging`, deploy that same Build Output with `cf deploy --prebuilt --mode staging`, then run the deterministic staging MCP gate with a staging test-user token from GitHub secrets. It checks 36 tool declarations, 21 widget resource URIs, the 30-case metadata and five direct read-only calls; any failure blocks production. Model tool choice and widget rendering require a separate documented 30-case manual run in claude.ai, Claude Desktop and ChatGPT before production approval.
 3. Production: manual approval through a protected GitHub Environment. Build once for production (`cf build --mode production`) from the approved commit, deploy with `cf deploy --prebuilt --mode production`; do not rebuild between approval and deploy.
 4. Keep `--mode` consistent with the mode recorded in Build Output; never deploy staging Build Output to production.
 5. After production deploy, run a read-only smoke check on `/mcp` and verify the production `workers.dev` origin (no custom domain under the approved 2026-12-27 revision).

@@ -484,9 +484,17 @@ export function registerSalesReportTools(
   workflow: SalesReportWorkflowBinding,
   tasksExtension: TasksExtension,
 ) {
+  type PollableReportResult = {
+    content: Array<{ type: "text"; text: string }>;
+    isError?: boolean;
+    structuredContent?: { runId: string; status: ReportStatus; message: string };
+  };
+  // Both public tools use this one idempotent Workflow starter. The gateway has
+  // already consumed the GENERATE confirmation before either handler runs.
+  let startPollableReport: (raw: z.infer<typeof startInput>) => Promise<PollableReportResult>;
   server.registerTool("generate_sales_report", {
     title: "Generate a sales report as an MCP task",
-    description: "Start a durable year-end sales report as an MCP task for clients that declare the Tasks extension. Returns a task handle immediately; poll it with tasks/get. Clients without Tasks support must use start_sales_report instead.",
+    description: "Start a durable year-end sales report. Clients declaring MCP Tasks receive a task handle; other clients receive a run ID to poll with get_report_status. The report starts after GENERATE confirmation in either mode.",
     inputSchema: startInput.safeExtend(approvalFields),
     // Why: A task handle outlives this call, so a plain tool that cannot track it is not useful.
     // Kyun: Task handle is call se zyada waqt rehta hai, is liye simple tool ka fayda nahi.
@@ -496,10 +504,7 @@ export function registerSalesReportTools(
     _meta: widgetToolMeta(TASK_STATUS_WIDGET_URI),
   }, async (raw, ctx) => {
     if (!declaresTasksExtension(ctx)) {
-      return {
-        isError: true,
-        content: [{ type: "text", text: "This client does not declare the MCP Tasks extension. Use start_sales_report and get_report_status instead." }],
-      };
+      return startPollableReport(raw);
     }
     const input = startInput.parse(raw);
     if (input.year > new Date().getUTCFullYear()) {
@@ -610,7 +615,7 @@ export function registerSalesReportTools(
     // If removed: MCP clients may treat a safe retry as an unknown destructive action.
     // Agar hata dein: MCP client safe retry ko unknown destructive action samajh sakta hai.
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  }, async (raw) => {
+  }, startPollableReport = async (raw) => {
     const input = startInput.parse(raw);
     if (input.year > new Date().getUTCFullYear()) {
       return { isError: true, content: [{ type: "text", text: "The report year cannot be later than the current UTC year." }] };

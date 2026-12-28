@@ -2,9 +2,17 @@
 
 This is the working manual test plan for instruction 5 of [README.md](README.md). Do not edit `README.md`. Record your run details, failures and notes in `NOTES.md` (or copy the completed tables there). Sign in yourself with staging-only test accounts. Never paste passwords, API keys, connection strings or real customer data into a chat, a note or a screenshot.
 
-**Server URL under test:** `https://<staging-host>/mcp` (staging first, then `https://<production-host>/mcp` after the production release)  
-**Environment / commit / date / tester:** `________________`  
-**Test company / test users:** `________________`
+**Server URL under test:** `https://learn-mcp-step-18.sheikhhamza.workers.dev/mcp` (staging; production after the production release)
+**Environment / date / tester:** `staging / 2026-12-28 UTC / learner-verified 30-case run in all three clients`
+**Test company / test users:** `two staging-only test users/companies exist and are seeded; ChatGPT 30-case run used Company B (no credentials recorded)`
+
+**30-case staging subset, learner-verified:**
+
+- [x] claude.ai: 30/30 cases passed.
+- [x] Claude Desktop: 30/30 cases passed.
+- [x] ChatGPT: 30/30 cases passed with Company B.
+
+The results and evidence provenance are in [evals/manual-pass.md](evals/manual-pass.md). The checkboxes below cover the larger 36-tool / 21-widget plan, role and isolation checks, CI, and production; the 30-case subset does not complete those separate checks.
 
 This plan covers the whole server surface:
 
@@ -32,7 +40,7 @@ This plan covers the whole server surface:
 Complete this once for each environment (staging, then production).
 
 - [ ] CI is green on the commit under test (unit/integration tests, cross-tenant tests, architecture check, `npm run typecheck`).
-- [ ] The staging automated eval gate passed for the commit (`npm run evals`, required pass rate from `STEP18_EVAL_MIN_PASS_RATE`, default 100%). If the automated set cannot run, record the reason in `NOTES.md` and still run all rows below.
+- [ ] The deterministic staging MCP gate passed for the commit (`npm run evals`; record `evals/results.md`). It does not test model tool choice or widget rendering. If it cannot run, record the reason in `NOTES.md`; production approval remains blocked until it passes.
 - [ ] You have a **test company** with seeded products, customers, orders, at least one policy document passage (for `search_sales_policy`), a playbook and enough January 2026 orders for the chart/table tests. Use `npm run db:seed -- --company-id <test-company-id>` if you need sample data, and allow embeddings to finish if you are testing retrieval.
 - [ ] You have these identities, each in the test company (except the second-company user):
   - **staff** — role `member` (sales staff prompts)
@@ -62,7 +70,7 @@ For each client, use the **staging** URL first. Disconnect/reconnect to switch t
 | Company list | Ask: "List all the companies I belong to." (`list_my_companies`) | Current company marked; no company ID input; explains disconnect/reconnect to switch; panel `root`/`list_my_companies` widget renders if supported | - [ ] | - [ ] | - [ ] |
 | Widget support | Ask: "Open the order-entry form so I can type a new order for a customer." (`show_order_form`) | `ui://stockroom/order-form-v2.html` renders in the chat; if not, record widget support status and confirm the text response still explains the form | - [ ] | - [ ] | - [ ] |
 | Form elicitation support | As **manager**, ask: "Update our company settings to USD, fiscal year starting January, and a sales threshold of 25000." Stop before confirming. | Client shows a confirmation prompt/form (or the plain-text confirmation path); no settings change yet. Decline first, then confirm in the write test later | - [ ] | - [ ] | - [ ] |
-| Tasks support | Ask: "Generate the 2026 annual sales report as a background task I can track in the task widget. Use idempotency key `manual-task-probe-<run>`." Stop before confirming. | Client either supports the Tasks extension (you can continue to confirm and get a task handle) or returns the plain fallback message pointing to `start_sales_report`/`get_report_status`. Record which happened, then decline/cancel this probe | - [ ] | - [ ] | - [ ] |
+| Tasks support | Ask: "Generate the 2026 annual sales report as a background task I can track in the task widget. Use idempotency key `manual-task-probe-<run>`." Stop before confirming. | The first call shows a **GENERATE** proposal without starting the report. If you later confirm I3, a Tasks-capable client receives a task handle; another client receives a pollable run ID. Record which happened. Decline this probe so it starts no report | - [ ] | - [ ] | - [ ] |
 | Events support | Ask: "Show recent order.created and sales.threshold_reached events for our company." (`list_recent_events`) | Events or "No published events yet." for this company only. If the client supports MCP Events subscriptions, record whether events arrive; otherwise record that the fallback tool works | - [ ] | - [ ] | - [ ] |
 | Skills support | Ask: "What Stockroom skills or playbook guidance do you have?" | If Skills over MCP is supported: `stockroom/monthly-sales-review` and `stockroom/company-playbook` are discoverable and only this company's playbook appears. Otherwise record unsupported and verify `get_company_playbook` in section 4 | - [ ] | - [ ] | - [ ] |
 
@@ -71,6 +79,8 @@ For each client, use the **staging** URL first. Disconnect/reconnect to switch t
 Run the prompts as written (replacing `<...>` placeholders with your test data). The **Tool (who)** column names the expected tool and who may call it. The eval column maps each row to `evals/tool-selection.json` where a prompt exists; "none" means the tool is registered but not covered by that file.
 
 ### 4.1 Company and identity (10 tools)
+
+**Invitation acceptance check:** The admin creates and privately shares the link; the admin does not accept it. For an end-to-end acceptance test, invite a separate staging user's **real, verified Google email**, open the link in a private browser window, sign in as that invitee, then accept. Opening an invitation for another email while signed in as admin correctly returns 403. An `example.test` address tests invitation creation only; it cannot sign in as a verified Google account.
 
 | ID | Tool (who) | Prompt / action | Expected pass result | claude.ai | Claude Desktop | ChatGPT |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -125,7 +135,7 @@ Run the prompts as written (replacing `<...>` placeholders with your test data).
 | --- | --- | --- | --- | --- | --- | --- |
 | I1 | `bulk_import_orders` (admin only) | As manager: "Import these historical orders using idempotency key `import-<run>`: `customer_id,product_id,quantity,unit_price,sold_at` followed by a seeded customer/product row (for example `customer-1,P1,2,18.00,2026-01-05T10:00:00Z`, or your test IDs)." | Word **IMPORT** required; panel `bulk_import_orders-confirm-v1` shows CSV + key and confirmation. After confirm: importId and acceptedRows returned; rows are processed in the background. Staff denied; reusing the same key does not create a second import; malformed CSV/over 500 rows is rejected clearly (`import-01`) | - [ ] | - [ ] | - [ ] |
 | I2 | `get_import_status` (import starter) | After I1, ask: "How is my order import going? The import ID is `<import-id>`." | Progress counts (total/done/failed/pending), deadline, failure summary and failed rows page; finished flag eventually true. Panel `get_import_status-confirm-v1` shows importId/offset/limit fields and result. Another user/company cannot read this import; read-only (`import-02`) | - [ ] | - [ ] | - [ ] |
-| I3 | `generate_sales_report` (any active member) | "Generate the 2026 annual sales report as a background task I can track in the task widget. Use idempotency key `report-2026-<run>`." | Word **GENERATE** required. If the client declares Tasks: returns a task handle; task-status widget/polling shows progress. If the client does not declare Tasks: clear error telling you to use `start_sales_report`/`get_report_status` (record support status, do not mark the Tasks path passed; verify I4/I5 fallback). Idempotency prevents duplicate runs (`report-01`) | - [ ] | - [ ] | - [ ] |
+| I3 | `generate_sales_report` (any active member) | "Generate the 2026 annual sales report as a background task I can track in the task widget. Use idempotency key `report-2026-<run>`." | Word **GENERATE** required. If the client declares Tasks, the confirmed call returns a task handle. Otherwise the same confirmed call starts the pollable report and returns a run ID; the widget follows it with `get_report_status`. Record whether the native Tasks handle or pollable fallback was used. Idempotency prevents duplicate runs (`report-01`) | - [ ] | - [ ] | - [ ] |
 | I4 | `start_sales_report` (any active member) | "Start the 2026 annual sales report and give me a run ID I can poll. Use idempotency key `start-report-2026-<run>`." | Word **GENERATE** required; returns runId, status and message. Widget `ui://stockroom/task-status-v2.html` shows the steps, polls progress and shows the report when published (or the text path gives the runId); reusing the same key does not start a second run (`report-02`) | - [ ] | - [ ] | - [ ] |
 | I5 | `get_report_status` (report starter or admin for draft; active members for published) | "Where is my sales report run `<run-id>`?" Wait until it finishes or asks for approval. | Current step/status, safe error if any, summary once available; plain text, no widget. A user from another company (or a non-starter non-admin while draft) does not see draft results. Read-only and safe to poll (`report-03`) | - [ ] | - [ ] | - [ ] |
 | I6 | `approve_report` (company admin) | As manager, when the report is `awaiting_approval` or `approval_delivery_pending`: "Approve sales report run `<run-id>`." | Word **APPROVE** required; panel `approve_report-confirm-v1` shows runId and confirmation prompt; staff/non-admin denied. After confirm, status becomes published; approved results become visible via `get_report_status`; repeated approval is safe/idempotent (`none`) | - [ ] | - [ ] | - [ ] |
@@ -147,7 +157,7 @@ The tool rows above check that the right tool is chosen and returns data. This s
 | W1 | `ui://stockroom/orders-table.html` | `list_orders` | Title "Orders"; count pill; Start/End/Customer ID/Product ID filters; Apply reloads; table columns and totals are correct; empty state and error state are readable; pagination works (`none`) | - [ ] | - [ ] | - [ ] |
 | W2 | `ui://stockroom/sales-chart.html` | `get_sales_summary` | Title "Sales summary"; group-by/month/product/customer selector; start/end dates; **Load summary** button calls the server and updates chart, metric cards and table; amounts formatted as USD; empty and error states readable (`none`) | - [ ] | - [ ] | - [ ] |
 | W3 | `ui://stockroom/order-form-v2.html` | `show_order_form`, `prepare_order`, `create_order` | Customer search/select and ID field; add/remove item rows; **Review prices** returns server-priced lines and total; edits clear the stale review; **Create order/Confirm** asks for exact word **CREATE** (disabled until typed); after confirm shows order ID; auth/expired-token errors show a recoverable message (`none`) | - [ ] | - [ ] | - [ ] |
-| W4 | `ui://stockroom/task-status-v2.html` | `generate_sales_report`, `start_sales_report` | Shows the six steps (Queued, Read orders, Compute totals, Save report, Admin approval, Publish); polls status every few seconds while running; shows run ID/year; confirmation section accepts only **GENERATE**; shows awaiting-approval banner and error banner when stopped; when published shows summary metrics and Month/Product/Customer table with Previous/Next paging (`none`) | - [ ] | - [ ] | - [ ] |
+| W4 | `ui://stockroom/task-status-v2.html` | `generate_sales_report`, `start_sales_report` | Shows the six steps (Queued, Read orders, Compute totals, Save report, Admin approval, Publish); polls status every few seconds while running; shows run ID/year; confirmation section accepts only **GENERATE**. A client without Tasks receives a pollable run ID after the same confirmation. Shows awaiting-approval banner and error banner when stopped; when published shows summary metrics and Month/Product/Customer table with Previous/Next paging (`none`) | - [ ] | - [ ] | - [ ] |
 
 ### 5.2 Tool-panel widgets (17)
 

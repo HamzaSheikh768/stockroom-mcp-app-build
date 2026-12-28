@@ -35,6 +35,26 @@ it("requires a sealed CLEAR confirmation before clearing a draft", async () => {
   expect(body.result.content[0]?.text).toContain("CLEAR");
 });
 
+it.each([
+  "clear_draft", "bulk_import_orders", "create_order", "approve_report",
+  "update_company_settings", "invite_member", "create_customer", "create_product",
+  "generate_sales_report", "start_sales_report",
+])("keeps %s confirmation in its widget when the host supports forms", async (name) => {
+  const args = { idempotencyKey: "widget-confirmation-test", year: 2026 };
+  const first = await confirmDestructiveCall(request(args, { name, form: true }), alice, secret) as Response;
+  const body = await first.json() as { result: { resultType: string; structuredContent: {
+    status: string; confirmationToken: string; confirmationWord: string;
+  } } };
+  expect(body.result.resultType).toBe("complete");
+  expect(body.result.structuredContent.status).toBe("confirmation_required");
+  expect(body.result.structuredContent.confirmationToken).toBeTruthy();
+  const confirmed = await confirmDestructiveCall(request({ ...args,
+    __approvalToken: body.result.structuredContent.confirmationToken,
+    __approvalWord: body.result.structuredContent.confirmationWord,
+  }, { name, form: true }), alice, secret);
+  expect(confirmed).toBeInstanceOf(Request);
+});
+
 it.each([ ["2026-07-28", "complete"], ["2025-11-25", undefined] ])("serves a reviewed order challenge with the %s wire shape", async (version, resultType) => {
   const args = { customerId: "customer-1", items: [{ productId: "P1", quantity: 2 }], reviewedTotal: "9.50", integrityToken: "review-fixture", idempotencyKey: "order-review-fixture" };
   const firstCall = request(args, { name: "create_order" });

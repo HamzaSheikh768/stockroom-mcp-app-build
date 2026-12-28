@@ -23,7 +23,7 @@ Run the local server with `npm run dev`. The notification listener and note-crea
 
 - **2026-12-15:** Replaced the previous not-deployed placeholder with `https://learn-mcp-step-03.sheikhhamza.workers.dev/mcp`.
 - **2026-12-15:** Verified the live endpoint with a read-only `list_notes` request; it returned HTTP 200 and the `learn-mcp-step-03` server identity.
-- **2026-12-15:** Redeployed `learn-mcp-step-03`; Cloudflare returned version `df06a07d-54ff-47b3-8eb1-411289f78041`, and the live `list_notes` check returned HTTP 200.
+- **2026-12-15:** Redeployed `learn-mcp-step-03`; Cloudflare returned version `[redacted-id]`, and the live `list_notes` check returned HTTP 200.
 - **2026-12-15:** Local `npm test` ran 4 tests: 3 passed, while `creates, reads, lists and deletes a note in KV` timed out at the five-second test limit.
 - **2026-12-15:** Reran Vitest with `npx vitest run --testTimeout=15000`; all 4 tests passed.
 

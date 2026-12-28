@@ -4,15 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useMcpApp, formatUsd, type ToolResult } from "./use-mcp-app";
 import { WidgetIcon } from "./icons";
+import { needsPollingFallback, pollingProposal, type ReportProposal } from "./report-fallback";
 
 type ReportStatus = "queued" | "running" | "awaiting_approval" | "approval_delivery_pending" | "published"
   | "refused" | "approval_timed_out" | "failed" | "awaiting_input" | "cancelled";
 type Dimension = "month" | "product" | "customer";
-type ReportProposal = {
-  status?: string;
-  confirmationToken?: string;
-  reviewedReport?: { tool: "generate_sales_report" | "start_sales_report"; year: number; idempotencyKey: string };
-};
 type ResultRow = { id: string; label: string; total: string };
 type ReportResult = {
   runId: string;
@@ -96,16 +92,24 @@ function TaskStatus() {
   const [lastChecked, setLastChecked] = useState<string>("");
   const [confirmationWord, setConfirmationWord] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [fallbackProposal, setFallbackProposal] = useState<ReportProposal | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState(false);
   const statusRef = useRef<HTMLDivElement>(null);
   // Why: useMcpApp builds a new callTool wrapper each render; a ref keeps the poll loop from restarting.
   const callToolRef = useRef(callTool);
   useEffect(() => { callToolRef.current = callTool; }, [callTool]);
 
   useEffect(() => {
+    setFallbackProposal(null);
+    setFallbackNotice(false);
     const id = taskIdFrom(toolResult);
-    if (id) setTaskId(id);
-    if (toolResult?.isError) {
+    if (id) {
+      setTaskId(id);
+      setErr(null);
+    } else if (toolResult?.isError) {
       setErr(toolResult.content?.find((item) => item.type === "text")?.text ?? "The report task could not be started.");
+    } else if ((toolResult?.structuredContent as ReportProposal | undefined)?.status === "confirmation_required") {
+      setErr(null);
     }
   }, [toolResult]);
 
@@ -153,7 +157,7 @@ function TaskStatus() {
   const stopped = report ? ["failed", "refused", "approval_timed_out", "cancelled"].includes(report.status) : false;
   const summary = report?.summary ?? null;
   const rows = published ? report?.results ?? [] : [];
-  const proposal = toolResult?.structuredContent as ReportProposal | undefined;
+  const proposal = (fallbackProposal ?? toolResult?.structuredContent) as ReportProposal | undefined;
   const awaitingConfirmation = !taskId && proposal?.status === "confirmation_required";
   const reviewed = awaitingConfirmation ? proposal?.reviewedReport : undefined;
   const canConfirm = Boolean(app && connected && !confirming && reviewed && proposal?.confirmationToken && confirmationWord === "GENERATE");
@@ -169,8 +173,24 @@ function TaskStatus() {
         __approvalToken: proposal.confirmationToken, __approvalWord: confirmationWord,
       } }) as ToolResult;
       const id = taskIdFrom(result);
-      if (!result.isError && id) setTaskId(id);
-      else setErr(result.content?.find((item) => item.type === "text")?.text ?? "The server did not return a report ID.");
+      if (!result.isError && id) {
+        setTaskId(id);
+        setFallbackNotice(false);
+      } else if (needsPollingFallback(result, reviewed.tool)) {
+        // The first confirmation was consumed by the Tasks-only tool, which made no report.
+        // Fetch a fresh, separately confirmed proposal for the portable polling tool.
+        const next = await app.callServerTool({ name: "start_sales_report", arguments: {
+          year: reviewed.year, idempotencyKey: reviewed.idempotencyKey,
+        } }) as ToolResult;
+        const fallback = pollingProposal(next, reviewed);
+        if (fallback) {
+          setFallbackProposal(fallback);
+          setFallbackNotice(true);
+        } else {
+          setErr(next.content?.find((item) => item.type === "text")?.text ??
+            "The polling report could not be prepared. Ask to use start_sales_report with the same idempotency key.");
+        }
+      } else setErr(result.content?.find((item) => item.type === "text")?.text ?? "The server did not return a report ID.");
     } catch (cause) {
       setErr(cause instanceof Error ? cause.message : "The report could not be started.");
     } finally {
@@ -192,7 +212,7 @@ function TaskStatus() {
           <div>
             <h1>Sales report</h1>
             <p className="muted" style={{ margin: "2px 0 0" }}>
-              Tracked as an MCP task. This view checks progress every few seconds.
+              This view checks report progress every few seconds.
             </p>
           </div>
         </div>
@@ -201,6 +221,7 @@ function TaskStatus() {
 
       {error ? <div className="error" role="alert">Widget connection error: {error}</div> : null}
       {err ? <div className="error" role="alert">{err}</div> : null}
+      {fallbackNotice ? <p role="status">This client does not support MCP Tasks. Review the pollable report below and confirm it to start.</p> : null}
 
       <div className="status" aria-live="polite" aria-busy={polling} tabIndex={-1} ref={statusRef}>
         {report
@@ -211,7 +232,7 @@ function TaskStatus() {
       </div>
 
       {reviewed ? <section className="card stack" aria-label="Confirm report generation">
-        <h2>Confirm report generation</h2>
+        <h2>{fallbackNotice ? "Confirm pollable report" : "Confirm report generation"}</h2>
         <p>Report year {reviewed.year} · Request key {reviewed.idempotencyKey}</p>
         <label className="field">Type GENERATE to confirm<input autoComplete="off" value={confirmationWord}
           onChange={(event) => setConfirmationWord(event.target.value)} /></label>

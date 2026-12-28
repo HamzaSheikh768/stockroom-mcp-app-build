@@ -16,19 +16,19 @@ Fill this in for each release and keep the completed record with the release evi
 
 | Field | Value |
 | --- | --- |
-| Release version / git tag | `vX.Y.Z` |
-| Git commit SHA (full) | |
-| Previous production release tag / commit | |
-| Cloudflare Worker version / deployment ID | |
-| Staging URL / production URL | |
-| Release date (UTC) and approver | |
-| Changelog entry | `CHANGELOG.md` link or section |
-| Database migration state (Neon + D1) | |
-| Automated test result / eval pass rate | |
-| Release gate evidence | `VERIFICATION.md` at the release commit |
-| Rollback target (previous known-good version and tag) | |
-| Gradual rollout path used | |
-| Post-release watch | start: ______ end (24 h): ______ |
+| Release version / git tag | `v0.1.0` proposed (matches `package.json`); **annotated tag not created yet** - learner tags after the release review is ready and production is approved |
+| Git commit SHA (full) | `[redacted-commit]` (release candidate on `main`) |
+| Previous production release tag / commit | none - this is the first production release |
+| Cloudflare Worker version / deployment ID | Staging: version `[redacted-id]`, deployment `[redacted-id]` (CI run `[redacted-run]` attempt 7). Production: not deployed |
+| Staging URL / production URL | Staging: `https://learn-mcp-step-18.sheikhhamza.workers.dev/`. Production planned: `https://learn-mcp-step-18-production.sheikhhamza.workers.dev/` (not deployed) |
+| Release date (UTC) and approver | Pending - production not approved or deployed |
+| Changelog entry | [CHANGELOG.md](CHANGELOG.md) `v0.1.0` release candidate entry |
+| Database migration state (Neon + D1) | Production Neon branch `step-18-production`: all 26 business migrations applied (ledger checksums for `025_events.sql` and `026_event_outbox_sequence_grant.sql` repaired after verifying comment-only Step 15 baseline differences); production D1 `l<misnamed-production-d1-name>`: auth migrations `0001_auth.sql`, `0002_sso_provider.sql`, `0003_tenant_database_registry.sql` applied; no destructive changes |
+| Automated test result / staging MCP gate | CI tests passed on a historical commit (historical run attempt 7). The free deterministic gate is implemented in the working tree but has not passed locally or in CI for a new release commit; the local Company B token returns HTTP 401. `evals/results.md` is absent. The learner reports 30/30 manual passes in claude.ai, Claude Desktop and ChatGPT; see `evals/manual-pass.md` |
+| Release gate evidence | [VERIFICATION.md](VERIFICATION.md) at `[redacted-commit]` - level 1 and CI tests pass; eval blocked; levels 3 and 4 not run (staging D1 has 0 users/organizations); **gate NOT passed** |
+| Rollback target (previous known-good version and tag) | **None** - first production release has no previous production version/deployment. Staging rollback drill is recorded in [NOTES.md](NOTES.md); after the first production deploy, record that version as the rollback target for the next release |
+| Gradual rollout path used | Not used yet. Proposed Option B (immediate 100% via the CI `cf deploy --prebuilt --mode production` path) because the current workflow publishes 100% and this first release has no production baseline or previous version; learner must confirm this choice before approval. Do not claim a gradual rollout happened |
+| Post-release watch | start: pending production deploy; end (24 h): pending. Baselines/thresholds in section 7.5 and a named decision owner must be confirmed before production approval |
 
 ## 1. Versioning
 
@@ -54,7 +54,7 @@ This gate is required **before production approval**, and is run **on staging fo
 
 - [ ] Freeze the release commit and tag. Deploy that exact commit to staging (not a later working tree); confirm CI on that commit passed typecheck, architecture check, all tests including cross-tenant suites, and the staging eval pass-rate gate.
 - [ ] **Level 1 — source code:** record `npm run typecheck` and `bash scripts/check-architecture.sh` results for this commit.
-- [ ] **Level 2 — automated tests and evals:** record `npm test` results and the staging eval pass rate (threshold from `STEP18_EVAL_MIN_PASS_RATE`, default 100%). Attach or link `evals/results.md` and the CI run for this commit.
+- [ ] **Level 2 — automated tests and staging MCP gate:** record `npm test` and the deterministic gate result. Attach or link `evals/results.md` and the CI run for this commit. Record the 30 model and client cases separately in `evals/manual-pass.md`.
 - [ ] **Level 3 — browser check rerun on staging:** run the browser check with a real browser/agent against staging using test users and test companies only. The learner signs in; the agent never types a password or secret. Cover every changed tool/widget plus the core flows, and record what was seen (values, tool/widget names, screenshot paths, console/network errors), not a judgement like "looks good".
 - [ ] **Level 4 — oracle comparison rerun on staging:** compare the staging tool's structured result and the widget shown in the browser against the business oracle answers in `verification/oracle.md`. Answers must be derived independently (spreadsheet or own SQL on seed data), never from the server's code or output. Include at least one money total (exact to the cent), one ranking/top-N, one date edge, one empty result and one cross-tenant request. State the match rule before running.
 - [ ] Update `VERIFICATION.md` for this commit: title/header with the exact commit hash and date; the four-level table with results; evidence file paths; what failed and what changed; what this does not prove; staging Worker version used. Remove or clearly archive stale claims from earlier commits.
@@ -193,8 +193,8 @@ Rollback restores the previous known-good Worker version quickly while the datab
 
 Complete this before the first production deploy (and repeat when rollback mechanics change). Never practise on production without separate explicit approval.
 
-- [ ] Confirm staging has a current version and a previous version to return to; record both staging Worker version IDs and the staging URL.
-- [ ] Perform the rollback on staging using the same mechanism planned for production (Cloudflare dashboard/API Workers versions/deployments): move traffic to the previous staging version.
-- [ ] Verify the staging smoke path (`/sign-in`, read-only `/mcp` call), confirm logs show the previous version, and confirm no staging data or queue state was lost or leaked.
-- [ ] Return staging to the intended release version, verify smoke again, and record the exact steps, commands/UI actions, timestamps, version IDs and outcome in `NOTES.md`.
-- [ ] Note any gap between the practice mechanism and the production plan; fix the plan/checklist before requesting production approval.
+- [x] Confirm staging has a current version and a previous version to return to; record both staging Worker version IDs and the staging URL. (2026-12-26 drill: previous version #1 `[redacted-id]`, intended version #3 `[redacted-id]`; current CI version is `[redacted-id]` at `https://learn-mcp-step-18.sheikhhamza.workers.dev/`.)
+- [x] Perform the rollback on staging using the same mechanism planned for production (Cloudflare dashboard/API Workers versions/deployments): move traffic to the previous staging version. (Done 2026-12-26; required `--bypass-deployment-checks` because a secret had changed since the older version.)
+- [x] Verify the staging smoke path (`/sign-in`, read-only `/mcp` call), confirm logs show the previous version, and confirm no staging data or queue state was lost or leaked. (`/sign-in` 200, `/mcp` 401 for both rollback and restore; no data/queue change.)
+- [x] Return staging to the intended release version, verify smoke again, and record the exact steps, commands/UI actions, timestamps, version IDs and outcome in `NOTES.md`. (Restored 2026-12-26; full record in `NOTES.md`.)
+- [x] Note any gap between the practice mechanism and the production plan; fix the plan/checklist before requesting production approval. (Gap: rollback across a secret update is refused by default; production runbook must confirm the secret change is safe and use the bypass option or restore matching secrets. Recorded in `NOTES.md` and `CHANGELOG.md`.)

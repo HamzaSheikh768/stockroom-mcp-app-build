@@ -11,7 +11,7 @@
   "event": "mcp_tool_audit",
   "company": "5d41302abc4b2a86b97…",
   "user": "2c26b46b68ffc68ff9…",
-  "requestId": "6f1c1f52-6a4e-4f6e-9d6a-2f0e6f3c9a10",
+  "requestId": "[redacted-id]",
   "tool": "create_order",
   "result": "ok",
   "errorType": null,
@@ -87,16 +87,16 @@ The Workers dashboard and `npx cf o11y telemetry query` expose requests, errors,
 
 ## Staging telemetry check
 
-On 2026-12-26 UTC, Cloudflare deployed Worker version `691d8cbe-2080-46bb-bd6d-942eb8dcef0d`. Two read-only requests from Claude.ai rendered their widgets. `npx cf observability tail --worker learn-mcp-step-17` streamed both `mcp_tool_audit` records. The table uses their UTC timestamps from the persisted event query.
+On 2026-12-26 UTC, Cloudflare deployed Worker version `[redacted-id]`. Two read-only requests from Claude.ai rendered their widgets. `npx cf observability tail --worker learn-mcp-step-17` streamed both `mcp_tool_audit` records. The table uses their UTC timestamps from the persisted event query.
 
 | UTC | Tool | Result | Duration | Request ID |
 | --- | --- | --- | ---: | --- |
-| 08:09:59.746 | `get_sales_summary` | `ok` | 1,558 ms | `d78266d8-5186-4759-91fb-9183424c3612` |
-| 08:10:14.787 | `get_company_settings` | `ok` | 1,844 ms | `832e4254-aad2-4173-a306-e6f5e259c0e9` |
+| 08:09:59.746 | `get_sales_summary` | `ok` | 1,558 ms | `[redacted-id]` |
+| 08:10:14.787 | `get_company_settings` | `ok` | 1,844 ms | `[redacted-id]` |
 
 `npx cf o11y telemetry query` with the `calculations` view filtered to the Worker, the deployed version, and `event = mcp_tool_audit`. Grouping by `tool` and `result` returned a count of one `ok` call per tool. The average and maximum were 1,558 ms for `get_sales_summary` and 1,844 ms for `get_company_settings`.
 
-The `traces` view returned trace `35e87a6d0ca125158cfc52cf22a63db3` for `get_sales_summary`, with 27 spans, zero trace errors, and 1,808 ms total elapsed time. The `events` view filtered on `$metadata.traceId` showed the following parent-child relationships. The HTTP root span recorded 88 ms of CPU time.
+The `traces` view returned trace `[redacted-id]` for `get_sales_summary`, with 27 spans, zero trace errors, and 1,808 ms total elapsed time. The `events` view filtered on `$metadata.traceId` showed the following parent-child relationships. The HTTP root span recorded 88 ms of CPU time.
 
 ```text
 POST /mcp             1,808 ms

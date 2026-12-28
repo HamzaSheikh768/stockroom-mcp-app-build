@@ -5,15 +5,15 @@ name: Step 18 deploy and test
 # Kyun: Staging main se tests pass hone ke baad khud deploy hota hai, jabke
 # production protected GitHub Environment par reviewer ka intezar karta hai.
 # Does: Runs the step-17 test suite, builds once per mode and deploys that exact
-# prebuilt output; staging evals gate the production approval.
+# prebuilt output; deterministic staging MCP checks gate production approval.
 # Kya karta hai: Step-17 test suite chalata hai, har mode ke liye aik dafa build
-# karta hai aur wahi prebuilt output deploy karta hai; staging evals production
+# karta hai aur wahi prebuilt output deploy karta hai; staging MCP checks production
 # approval se pehle gate hain.
 # If removed: A broken commit or a laptop deploy could reach paying clients.
 # Agar hata dein: Toota commit ya laptop deploy paying clients tak pahunch sakta hai.
 on:
   # Why: Every push runs the step-18 tests; only a push to main moves on to
-  # staging and, after the eval gate and manual approval, production.
+  # staging and, after the MCP gate and manual approval, production.
   # Kyun: Har push step-18 tests chalata hai; sirf main par push staging tak
   # jata hai aur eval gate aur manual approval ke baad production tak.
   push: {}
@@ -119,13 +119,10 @@ jobs:
         run: node scripts/deploy.ts --mode staging --prebuilt
       - name: Smoke check staging sign-in
         run: curl --fail --silent --show-error --max-time 20 "${STEP18_WORKER_URL%/}/sign-in" > /dev/null
-      - name: Staging eval pass-rate gate
+      - name: Deterministic staging MCP gate
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           STEP18_EVAL_MCP_TOKEN: ${{ secrets.STAGING_EVAL_MCP_TOKEN }}
-          STEP18_EVAL_MODEL: ${{ vars.STEP18_EVAL_MODEL }}
-          STEP18_EVAL_MIN_PASS_RATE: ${{ vars.STEP18_EVAL_MIN_PASS_RATE }}
-        run: node scripts/evals.ts --environment staging
+        run: node scripts/evals.ts
 
   production:
     needs: [test, staging]
