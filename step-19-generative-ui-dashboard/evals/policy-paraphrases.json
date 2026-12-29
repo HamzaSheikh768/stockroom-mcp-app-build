@@ -1,0 +1,77 @@
+[
+  {
+    "id": "shared-para-3",
+    "company": "shared",
+    "query": "What introductory price reduction can a new account get?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 3
+    },
+    "variantOf": "shared-cal-3"
+  },
+  {
+    "id": "shared-para-4",
+    "company": "shared",
+    "query": "Do I need a manager to sign off on an above-limit discount?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 4
+    },
+    "variantOf": "shared-cal-4"
+  },
+  {
+    "id": "shared-para-5",
+    "company": "shared",
+    "query": "How soon must I report a defective opened item?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 5
+    },
+    "variantOf": "shared-cal-5"
+  },
+  {
+    "id": "shared-para-negative",
+    "company": "shared",
+    "query": "Which conversion rate should I apply to an exception paid in euros?",
+    "expected": "abstain",
+    "variantOf": "shared-negative-1"
+  },
+  {
+    "id": "enterprise-para-3",
+    "company": "enterprise",
+    "query": "What reduction can we offer a brand-new buyer?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 3
+    },
+    "variantOf": "enterprise-cal-3"
+  },
+  {
+    "id": "enterprise-para-4",
+    "company": "enterprise",
+    "query": "Can a manager alone approve an above-limit price cut?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 4
+    },
+    "variantOf": "enterprise-cal-4"
+  },
+  {
+    "id": "enterprise-para-5",
+    "company": "enterprise",
+    "query": "How many days do I have to report delivery damage?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 5
+    },
+    "variantOf": "enterprise-cal-5"
+  },
+  {
+    "id": "enterprise-para-negative",
+    "company": "enterprise",
+    "query": "Is there a policy for exchange rate exceptions on credit purchases?",
+    "expected": "abstain",
+    "variantOf": "enterprise-negative-1"
+  }
+]
+

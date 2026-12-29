@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "source": "Connected stockroom19 tool calls in this ChatGPT session; evaluator supplied each view",
+  "at": "2026-12-29T15:26:54.529Z",
+  "observations": [
+    {
+      "id": "overview-1",
+      "tool": "show_sales_dashboard",
+      "view": "overview",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "overview-2",
+      "tool": "show_sales_dashboard",
+      "view": "overview",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "compare-1",
+      "tool": "show_sales_dashboard",
+      "view": "compare",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "compare-2",
+      "tool": "show_sales_dashboard",
+      "view": "compare",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "forecast-1",
+      "tool": "show_sales_dashboard",
+      "view": "forecast",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "forecast-2",
+      "tool": "show_sales_dashboard",
+      "view": "forecast",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "products-1",
+      "tool": "show_sales_dashboard",
+      "view": "products",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "products-2",
+      "tool": "show_sales_dashboard",
+      "view": "products",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "customers-1",
+      "tool": "show_sales_dashboard",
+      "view": "customers",
+      "sections": [
+        "kpi",
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "customers-2",
+      "tool": "show_sales_dashboard",
+      "view": "customers",
+      "sections": [
+        "kpi",
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "cities-1",
+      "tool": "show_sales_dashboard",
+      "view": "cities",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "cities-2",
+      "tool": "show_sales_dashboard",
+      "view": "cities",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "orders-1",
+      "tool": "show_sales_dashboard",
+      "view": "orders",
+      "sections": [
+        "table"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "orders-2",
+      "tool": "show_sales_dashboard",
+      "view": "orders",
+      "sections": [
+        "table"
+      ],
+      "dataState": "populated",
+      "status": "PASS",
+      "notes": "Live structured result returned"
+    },
+    {
+      "id": "draft-1",
+      "tool": "show_sales_dashboard",
+      "view": "draft",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "status": "PASS",
+      "notes": "No saved draft; note-only empty state"
+    },
+    {
+      "id": "draft-2",
+      "tool": "show_sales_dashboard",
+      "view": "draft",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "status": "PASS",
+      "notes": "No saved draft; note-only empty state"
+    },
+    {
+      "id": "imports-1",
+      "tool": "show_sales_dashboard",
+      "view": "imports",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "status": "PASS",
+      "notes": "No owned import; note-only empty state"
+    },
+    {
+      "id": "imports-2",
+      "tool": "show_sales_dashboard",
+      "view": "imports",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "status": "PASS",
+      "notes": "No owned import; note-only empty state"
+    },
+    {
+      "id": "reports-1",
+      "tool": "show_sales_dashboard",
+      "view": "reports",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "status": "PASS",
+      "notes": "No visible report; note-only empty state"
+    },
+    {
+      "id": "reports-2",
+      "tool": "show_sales_dashboard",
+      "view": "reports",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "status": "PASS",
+      "notes": "No visible report; note-only empty state"
+    }
+  ]
+}

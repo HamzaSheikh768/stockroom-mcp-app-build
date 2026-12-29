@@ -1,0 +1,183 @@
+[
+  {
+    "id": "shared-cal-3",
+    "company": "shared",
+    "query": "Can I offer a first-time buyer 15% off?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 3
+    }
+  },
+  {
+    "id": "shared-cal-4",
+    "company": "shared",
+    "query": "Who clears a bigger discount before I quote it?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 4
+    }
+  },
+  {
+    "id": "shared-cal-5",
+    "company": "shared",
+    "query": "Can I return an opened defective item?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 5
+    }
+  },
+  {
+    "id": "shared-cal-7",
+    "company": "shared",
+    "query": "What is the deadline to return sealed goods?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 7
+    }
+  },
+  {
+    "id": "shared-cal-8",
+    "company": "shared",
+    "query": "When does an approved account on Net 30 have to pay?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 8
+    }
+  },
+  {
+    "id": "shared-cal-9",
+    "company": "shared",
+    "query": "Which proof of purchase do I need for a return?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 9
+    }
+  },
+  {
+    "id": "shared-negative-0",
+    "company": "shared",
+    "query": "Do we reimburse employees for mileage on customer visits?",
+    "expected": "abstain"
+  },
+  {
+    "id": "shared-negative-1",
+    "company": "shared",
+    "query": "Which exchange rate applies to a foreign-currency credit exception?",
+    "expected": "abstain"
+  },
+  {
+    "id": "shared-negative-2",
+    "company": "shared",
+    "query": "Can I pay a supplier by wire transfer?",
+    "expected": "abstain"
+  },
+  {
+    "id": "shared-negative-3",
+    "company": "shared",
+    "query": "Is there a bulk-order discount for existing customers?",
+    "expected": "abstain"
+  },
+  {
+    "id": "shared-negative-4",
+    "company": "shared",
+    "query": "Can we extend a gift card after it expires?",
+    "expected": "abstain"
+  },
+  {
+    "id": "shared-negative-5",
+    "company": "shared",
+    "query": "Who pays customs duties on an international shipment?",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-cal-3",
+    "company": "enterprise",
+    "query": "Can I offer a first-time buyer 15% off?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 3
+    }
+  },
+  {
+    "id": "enterprise-cal-4",
+    "company": "enterprise",
+    "query": "Who signs off on larger discounts before quoting?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 4
+    }
+  },
+  {
+    "id": "enterprise-cal-5",
+    "company": "enterprise",
+    "query": "Can I return an opened item damaged in transit?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 5
+    }
+  },
+  {
+    "id": "enterprise-cal-7",
+    "company": "enterprise",
+    "query": "What window do I have to send back sealed goods?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 7
+    }
+  },
+  {
+    "id": "enterprise-cal-8",
+    "company": "enterprise",
+    "query": "What payment terms are available on approved credit?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 8
+    }
+  },
+  {
+    "id": "enterprise-cal-9",
+    "company": "enterprise",
+    "query": "What order detail is required for a return?",
+    "expected": {
+      "documentId": "sales-policy",
+      "line": 9
+    }
+  },
+  {
+    "id": "enterprise-negative-0",
+    "company": "enterprise",
+    "query": "Does the company offer annual leave for sales interns?",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-negative-1",
+    "company": "enterprise",
+    "query": "Which currency conversion applies to a foreign-currency credit exception?",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-negative-2",
+    "company": "enterprise",
+    "query": "How do warehouse staff book training?",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-negative-3",
+    "company": "enterprise",
+    "query": "Do we have a special price for nonprofit customers?",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-negative-4",
+    "company": "enterprise",
+    "query": "Can a gift card be transferred between customers?",
+    "expected": "abstain"
+  },
+  {
+    "id": "enterprise-negative-5",
+    "company": "enterprise",
+    "query": "Are there pickup points for international deliveries?",
+    "expected": "abstain"
+  }
+]
+

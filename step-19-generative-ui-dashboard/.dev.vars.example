@@ -1,0 +1,15 @@
+# npm run deploy sends only the five Worker secrets below from the git-ignored
+# .dev.vars file. It deletes the temporary Cloudflare secrets file afterward.
+BETTER_AUTH_SECRET=replace-with-a-fresh-random-secret-at-least-32-characters-long
+BETTER_AUTH_URL=
+GOOGLE_CLIENT_ID=replace-with-the-step-19-google-oauth-client-id
+GOOGLE_CLIENT_SECRET=replace-with-the-step-19-google-oauth-client-secret
+
+# Replace with a locally generated JSON keyring. Keep prior key versions until all envelopes are rotated.
+SSO_ENCRYPTION_KEYRING={"activeKeyVersion":"k1","keys":{"k1":"replace-with-64-hex-characters"}}
+
+# JSON keyring for reviewed-order integrity tokens. Keep old keys until KEY_REPLAY_WINDOW has passed.
+ORDER_INTEGRITY_KEYRING={"activeKeyVersion":"v1","keys":{"v1":"replace-with-64-hex-characters-of-random-key-material"}}
+
+# Read-only live MCP gate (local only; never commit real values). STEP19_WORKER_URL comes from .env.cloudflare.
+# STEP19_EVAL_MCP_TOKEN=

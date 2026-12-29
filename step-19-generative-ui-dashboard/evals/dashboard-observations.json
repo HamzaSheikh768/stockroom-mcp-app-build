@@ -1,0 +1,659 @@
+{
+  "version": 1,
+  "observations": [
+    {
+      "client": "claude",
+      "id": "overview-1",
+      "tool": "show_sales_dashboard",
+      "view": "overview",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Post-deploy rerun: Sales overview card shows revenue, orders, average order value, monthly chart and next-step note. get_company_settings was also called before the dashboard. Client attribution per user.",
+      "evidence": "screenshots/claude/overview-1-fixed.png",
+      "at": "2026-12-29T16:40:46.444Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "overview-1",
+      "tool": "show_sales_dashboard",
+      "view": "overview",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "Dashboard card rendered with KPIs, monthly chart, and insight note",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T02:00:14.784Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "overview-2",
+      "tool": "show_sales_dashboard",
+      "view": "overview",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.818Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "compare-1",
+      "tool": "show_sales_dashboard",
+      "view": "compare",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.858Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "compare-2",
+      "tool": "show_sales_dashboard",
+      "view": "compare",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.859Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "forecast-1",
+      "tool": "show_sales_dashboard",
+      "view": "forecast",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.86Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "forecast-2",
+      "tool": "show_sales_dashboard",
+      "view": "forecast",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.86Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "products-1",
+      "tool": "show_sales_dashboard",
+      "view": "products",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.861Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "products-2",
+      "tool": "show_sales_dashboard",
+      "view": "products",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.861Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "customers-1",
+      "tool": "show_sales_dashboard",
+      "view": "customers",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.862Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "customers-2",
+      "tool": "show_sales_dashboard",
+      "view": "customers",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.863Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "cities-1",
+      "tool": "show_sales_dashboard",
+      "view": "cities",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.863Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "cities-2",
+      "tool": "show_sales_dashboard",
+      "view": "cities",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.864Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "orders-1",
+      "tool": "show_sales_dashboard",
+      "view": "orders",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "table"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.864Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "orders-2",
+      "tool": "show_sales_dashboard",
+      "view": "orders",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "table"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. Live structured result returned. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.865Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "draft-1",
+      "tool": "show_sales_dashboard",
+      "view": "draft",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. No saved draft; note-only empty state. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.865Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "draft-2",
+      "tool": "show_sales_dashboard",
+      "view": "draft",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. No saved draft; note-only empty state. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.866Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "imports-1",
+      "tool": "show_sales_dashboard",
+      "view": "imports",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. No owned import; note-only empty state. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.867Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "imports-2",
+      "tool": "show_sales_dashboard",
+      "view": "imports",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. No owned import; note-only empty state. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.868Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "reports-1",
+      "tool": "show_sales_dashboard",
+      "view": "reports",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. No visible report; note-only empty state. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.868Z"
+    },
+    {
+      "client": "chatgpt",
+      "id": "reports-2",
+      "tool": "show_sales_dashboard",
+      "view": "reports",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "Manual direct tool call in this ChatGPT session; evaluator chose the view. App panel opened; section kinds came from the structured result. No visible report; note-only empty state. Visual section layout was not inspected.",
+      "evidence": "ChatGPT connector panel session",
+      "at": "2026-12-29T15:31:43.869Z"
+    },
+    {
+      "client": "claude",
+      "id": "forecast-2",
+      "tool": "show_sales_dashboard",
+      "view": "forecast",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Rerun screenshot shows forecast KPI, actual/projected chart, and method note. Client attribution per user.",
+      "evidence": "screenshots/claude/forecast-2.png",
+      "at": "2026-12-29T16:08:36.689Z"
+    },
+    {
+      "client": "claude",
+      "id": "cities-2",
+      "tool": "show_sales_dashboard",
+      "view": "cities",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "Rerun screenshot shows city chart, ranked table, and coverage note. Client attribution per user.",
+      "evidence": "screenshots/claude/cities-2.png",
+      "at": "2026-12-29T16:08:43.862Z"
+    },
+    {
+      "client": "claude",
+      "id": "overview-2",
+      "tool": "show_sales_dashboard",
+      "view": "overview",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/overview-2.png",
+      "at": "2026-12-29T16:12:46.605Z"
+    },
+    {
+      "client": "claude",
+      "id": "compare-1",
+      "tool": "show_sales_dashboard",
+      "view": "compare",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/compare-1.png",
+      "at": "2026-12-29T16:12:46.619Z"
+    },
+    {
+      "client": "claude",
+      "id": "compare-2",
+      "tool": "show_sales_dashboard",
+      "view": "compare",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/compare-2.png",
+      "at": "2026-12-29T16:12:46.619Z"
+    },
+    {
+      "client": "claude",
+      "id": "forecast-1",
+      "tool": "show_sales_dashboard",
+      "view": "forecast",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/forecast-1.png",
+      "at": "2026-12-29T16:12:46.619Z"
+    },
+    {
+      "client": "claude",
+      "id": "products-1",
+      "tool": "show_sales_dashboard",
+      "view": "products",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/products-1.png",
+      "at": "2026-12-29T16:12:46.619Z"
+    },
+    {
+      "client": "claude",
+      "id": "products-2",
+      "tool": "show_sales_dashboard",
+      "view": "products",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/products-2.png",
+      "at": "2026-12-29T16:12:46.62Z"
+    },
+    {
+      "client": "claude",
+      "id": "customers-1",
+      "tool": "show_sales_dashboard",
+      "view": "customers",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/customers-1.png",
+      "at": "2026-12-29T16:12:46.62Z"
+    },
+    {
+      "client": "claude",
+      "id": "customers-2",
+      "tool": "show_sales_dashboard",
+      "view": "customers",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "kpi",
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/customers-2.png",
+      "at": "2026-12-29T16:12:46.62Z"
+    },
+    {
+      "client": "claude",
+      "id": "cities-1",
+      "tool": "show_sales_dashboard",
+      "view": "cities",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "chart",
+        "table",
+        "note"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/cities-1.png",
+      "at": "2026-12-29T16:12:46.62Z"
+    },
+    {
+      "client": "claude",
+      "id": "orders-1",
+      "tool": "show_sales_dashboard",
+      "view": "orders",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "table"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/orders-1.png",
+      "at": "2026-12-29T16:12:46.62Z"
+    },
+    {
+      "client": "claude",
+      "id": "orders-2",
+      "tool": "show_sales_dashboard",
+      "view": "orders",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "table"
+      ],
+      "dataState": "populated",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard view and section kinds. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/orders-2.png",
+      "at": "2026-12-29T16:12:46.621Z"
+    },
+    {
+      "client": "claude",
+      "id": "draft-1",
+      "tool": "show_sales_dashboard",
+      "view": "draft",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note",
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard note-only empty state. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/draft-1.png",
+      "at": "2026-12-29T16:12:46.621Z"
+    },
+    {
+      "client": "claude",
+      "id": "draft-2",
+      "tool": "show_sales_dashboard",
+      "view": "draft",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note",
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard note-only empty state. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/draft-2.png",
+      "at": "2026-12-29T16:12:46.621Z"
+    },
+    {
+      "client": "claude",
+      "id": "imports-1",
+      "tool": "show_sales_dashboard",
+      "view": "imports",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard note-only empty state. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/imports-1.png",
+      "at": "2026-12-29T16:12:46.621Z"
+    },
+    {
+      "client": "claude",
+      "id": "imports-2",
+      "tool": "show_sales_dashboard",
+      "view": "imports",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard note-only empty state. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/imports-2.png",
+      "at": "2026-12-29T16:12:46.621Z"
+    },
+    {
+      "client": "claude",
+      "id": "reports-1",
+      "tool": "show_sales_dashboard",
+      "view": "reports",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard note-only empty state. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/reports-1.png",
+      "at": "2026-12-29T16:12:46.621Z"
+    },
+    {
+      "client": "claude",
+      "id": "reports-2",
+      "tool": "show_sales_dashboard",
+      "view": "reports",
+      "widget": "ui://stockroom/sales-dashboard-v1.html",
+      "sections": [
+        "note"
+      ],
+      "dataState": "empty",
+      "blocked": "",
+      "notes": "User-provided Claude manual screenshot shows the matching dashboard note-only empty state. Client attribution per user.",
+      "evidence": "screenshots/claude-initial/reports-2.png",
+      "at": "2026-12-29T16:12:46.622Z"
+    }
+  ]
+}
