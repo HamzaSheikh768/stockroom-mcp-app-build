@@ -1,0 +1,6 @@
+[
+  {"query": "P1", "expectedProductId": "P1"},
+  {"query": "P2", "expectedProductId": "P2"},
+  {"query": "P3", "expectedProductId": "P3"}
+]
+

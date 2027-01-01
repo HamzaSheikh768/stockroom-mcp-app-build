@@ -1,0 +1,11 @@
+# Sales policies
+
+1. New customers may receive an introductory discount of up to 20%.
+2. Any larger discount requires a director's approval before it is quoted.
+3. Opened items cannot be returned unless they were damaged during delivery.
+   Delivery damage must be reported within three days.
+4. Unopened goods can be returned within 45 days of delivery.
+5. Approved credit accounts pay in 60 days (Net 60).
+6. A buyer must provide the original order number when requesting a return.
+7. Orders under $200 must be paid before dispatch.
+8. Customers can cancel an order until warehouse staff pack it.
