@@ -15,7 +15,7 @@ Deploy staging and set `STEP18_EVAL_MCP_TOKEN` to a staging test user's OAuth ac
 
 Run `npm run evals` from this step folder. CI runs the same script after the staging deploy. Any missing tool, resource, widget mapping, read-only annotation, expected argument property, or failed direct read-only call exits nonzero and blocks the protected production job. The script writes `results.md` only after all checks pass. This is contract and execution evidence, not a pass rate for model behavior.
 
-The checked-in `tool-selection.json` supplies the 30 manual prompts and expected tool, argument subset and widget URI. Its `connectorSafe` flag marks cases whose expected tool is read-only. It does not authorize writes in CI. Read-only calls use the exact arguments for `sum-01`, `ord-01`, `q-01`, `q-02` and `ord-02`. The staging test company must keep its 48-order seed baseline: January has four orders, checked in both `ord-01` and `q-02` against the business oracle.
+The checked-in `tool-selection.json` supplies the 30 manual prompts and expected tool, argument subset and widget URI. Its `connectorSafe` flag marks cases whose expected tool is read-only. It does not authorize writes in CI. Read-only calls use the exact arguments for `sum-01`, `ord-01`, `q-01`, `q-02` and `ord-02`. The gate checks that January's `list_orders` first page, total count and cursor agree, then compares that total with `answer_business_question` for the same UTC dates. This allows new staging orders without silently replacing the independent business oracle. The 48-order seed answers in `../verification/oracle.md` apply only to a freshly seeded company and require a separate live comparison when company data changes.
 
 ## Run the manual pass
 

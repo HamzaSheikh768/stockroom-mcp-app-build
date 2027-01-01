@@ -131,6 +131,7 @@ async function main(): Promise<void> {
   // release evidence in verification/oracle.md and VERIFICATION.md.
   const probeIds = ["sum-01", "ord-01", "q-01", "q-02", "ord-02"];
   const probes: string[] = [];
+  let januaryOrderCount: number | undefined;
   for (const id of probeIds) {
     const item = cases.find((candidate) => candidate.id === id) as EvalCase;
     const tool = tools.get(item.expectedTool) as Tool;
@@ -138,8 +139,21 @@ async function main(): Promise<void> {
     const result = await mcp(url, token, "tools/call", { name: item.expectedTool, arguments: item.expectedArgs });
     assert(record(result) && result.isError !== true && record(result.structuredContent), `${id}: read-only call failed or returned no structured content.`);
     const data = result.structuredContent;
-    if (id === "ord-01") assert(data.totalMatching === 4 && Array.isArray(data.rows) && data.rows.length === 4, "ord-01: January order count differs from the seeded oracle (4).");
-    if (id === "q-02") assert(data.question === "order_count" && data.unit === "orders" && Array.isArray(data.rows) && data.rows.some((row: unknown) => record(row) && row.value === "4"), "q-02: January count differs from the seeded oracle (4).");
+    if (id === "ord-01") {
+      assert(typeof data.totalMatching === "number" && Number.isSafeInteger(data.totalMatching) && data.totalMatching > 0,
+        "ord-01: expected a positive January order count for the staging test company.");
+      assert(data.page === 1 && Array.isArray(data.rows) && data.rows.length === Math.min(data.totalMatching, 20),
+        "ord-01: first page does not match the default 20-row page size and total count.");
+      assert((data.nextCursor === null || typeof data.nextCursor === "string") &&
+        Boolean(data.nextCursor) === (data.totalMatching > 20),
+      "ord-01: nextCursor does not match whether another page exists.");
+      januaryOrderCount = data.totalMatching;
+    }
+    if (id === "q-02") {
+      assert(januaryOrderCount !== undefined && data.question === "order_count" && data.unit === "orders" &&
+        Array.isArray(data.rows) && data.rows.some((row: unknown) => record(row) && row.value === String(januaryOrderCount)),
+      "q-02: January order count disagrees with list_orders for the same dates.");
+    }
     if (id === "ord-02") assert(data.status === "ready", "ord-02: order form did not report ready.");
     probes.push(id);
   }
@@ -152,8 +166,9 @@ async function main(): Promise<void> {
     `Result: PASS — ${listed.tools.length} tools, ${resources.resources.length} widget resources, ${cases.length} case metadata checks, ${probes.length} read-only calls.`,
     "",
     `Read-only calls: ${probes.join(", ")}.`,
+    `January order count: ${januaryOrderCount} (list_orders first-page contract and answer_business_question agree).`,
     "",
-    "This gate checks MCP declarations and direct tool execution. It does not test model tool selection, argument choice from natural language, widget rendering, or client support. Record those 30 cases separately in `manual-pass.md` for claude.ai, Claude Desktop and ChatGPT.",
+    "This gate checks MCP declarations, direct tool execution and live cross-tool count consistency. It does not prove an independent business oracle, model tool selection, argument choice from natural language, widget rendering, or client support. Record those 30 cases separately in `manual-pass.md` for claude.ai, Claude Desktop and ChatGPT.",
     "",
   ].join("\n");
   await writeFile(resolve(root, "evals/results.md"), report, "utf8");
